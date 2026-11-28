@@ -14,8 +14,10 @@
 |---|---|
 | `docs/croquis/01-ecran-jeu.jpg` | Écran de jeu et panneau d'équipement (le Sac) |
 | `docs/croquis/02-boutique.jpg` | Boutique, 4 rayons |
+| `docs/croquis/03-decor-rue.jpg` | Décor peint : un mur de briques et un trottoir (en discussion) |
 
-Les croquis sont en paysage : c'était un essai de format, la cible est le portrait mobile (§7).
+Les croquis 01 et 02 sont en paysage : c'était un essai de format, la cible est le portrait
+mobile (§7).
 
 ---
 
@@ -30,19 +32,24 @@ Les croquis sont en paysage : c'était un essai de format, la cible est le portr
 3. **Mobile d'abord.** Inspiration Cookie Clicker, jeu hébergé sur le site, jouable sur
    mobile comme sur desktop ; à terme, une app mobile.
 
-## 2. Architecture : deux écrans
+## 2. Architecture : panneaux à balayer
 
 ```
-        ┌──────── plaque du compteur (♫ 27 000), sur les deux écrans ────────┐
+            plaque du compteur (♫ 27 000), commune à tous les panneaux
 
-   ÉCRAN JEU                                   ÉCRAN BOUTIQUE
-   ─ le handpan, on joue                ⇄      ─ Atelier      (automatisations)
-   ─ le Sac (équipement)                       ─ Conception   (gammes, tonalités)
-                                               ─ Music Shop   (la jam)
-                                               ─ Studio       (patterns)
+   LE SAC          ⇠ swipe ⇢        LE HANDPAN        ⇠ ? ⇢        LA BOUTIQUE
+   équipement                       on joue                        Atelier     (idle)
+                                    macros de patterns             Conception  (gammes, tonalités)
+                                                                   Music Shop  (la jam)
+                                                                   Studio      (patterns)
 ```
 
-- **Décidé** : deux écrans. Au Jeu on joue et on équipe ; à la Boutique on achète.
+- **Décidé** : au Jeu on joue et on équipe ; à la Boutique on achète.
+- **Décidé (mobile)** : navigation par **panneaux à balayer**. Panneau principal : le
+  handpan ; swipe vers la gauche : le Sac. (Le build actuel navigue par boutons d'onglets,
+  sans swipe.)
+- **Proposition** : la Boutique de l'autre côté du handpan, pour un carrousel
+  Sac ⇠ Handpan ⇢ Boutique.
 - **Décidé** : chaque rayon de la Boutique alimente une partie du Jeu.
 
   | Rayon | Ce qu'il alimente |
@@ -52,18 +59,26 @@ Les croquis sont en paysage : c'était un essai de format, la cible est le portr
   | Music Shop | l'orchestre : métronome, instruments d'accompagnement, assignés dans le Sac |
   | Studio | les patterns, assignés dans le Sac |
 
-- **Décidé** : la plaque du compteur (trapèze, façon enseigne d'atelier) est commune aux
-  deux écrans.
-- **Ouvert** : la navigation entre les deux écrans (non dessinée).
+- **Décidé** : la plaque du compteur (trapèze, façon enseigne d'atelier) est commune à
+  tous les panneaux.
+- **Ouvert** : équivalent desktop / paysage (§7).
 
 ## 3. Écran Jeu
 
 - Le handpan actif occupe l'écran, le compteur au-dessus.
 - **On tape sur les notes : la note sonne et rapporte des pans.** Le gain de chaque note
   est multiplié par ce qui est assigné dans le Sac (§4).
-- Jouer sur l'instrument un pattern assigné rapporte un bonus. Enchaîner les bons patterns
-  sur le bon instrument rejoue un morceau connu et déclenche un **combo** (§5.4).
-- Le Sac s'ouvre depuis cet écran (panneau repliable : poignée « ‹ » sur le croquis).
+- **Décidé — reconnaissance au vol.** On joue librement ; quand la suite de notes jouées
+  reproduit un pattern assigné, le jeu le **reconnaît** et paie son bonus. Plus de mode
+  dédié lancé par un bouton (§5.4).
+- **Décidé — macros de patterns.** Les patterns assignés apparaissent à l'écran sous forme
+  de **macros** avec leur icône. Toucher une macro **illumine sur l'instrument les notes à
+  jouer, sans les faire sonner** : c'est l'aide-mémoire du joueur. (Lecture retenue : les
+  macros sont sur l'écran du handpan, puisqu'elles éclairent ses notes.)
+- **Proposition** : illuminer les notes dans l'ordre et au tempo, numéros affichés, puisque
+  le rythme fait partie du pattern.
+- Enchaîner les bons patterns sur le bon instrument rejoue un morceau connu et déclenche
+  un **combo** (§5.4).
 
 ## 4. Le Sac — l'usine à combos du jeu actif
 
@@ -130,17 +145,18 @@ Fiche proposée, une par multiplicateur :
 
 ### 5.1 Atelier — les automatisations (idle)
 
-- L'équipement de l'atelier, **marteau, marteau pneumatique, etc.**, produit un certain
-  nombre de **handpans par seconde**. C'est la branche idle.
+- Tout ce qui fait tourner la production de **handpans par seconde** : la branche idle.
+- **Décidé** : on **garde le système idle du build actuel** : employés (apprenti → master
+  tuner), marteaux, bâtiments, machines (hydro formeuse, presse hydraulique).
 - C'est aussi là qu'on débloque les **déménagements** : placard → atelier → hangar →
-  usine → …
+  usine → … **Ouvert** : réconcilier cette chaîne avec celle du build (placard clandestin →
+  cave → garage → atelier/showroom → usine/entrepôt/boutique).
 - Croquis : Marteaux 100 (+1), Marteau pneumatique 1 000 (+1).
 
-> **Changement par rapport au build actuel.** Aujourd'hui les Marteaux ne produisent pas :
-> ils ajoutent un bonus **au clic** multiplié par le nombre d'employés (`bonusMarteaux`,
-> `src/engine/production.js`), et ce sont les **employés** (apprenti → master tuner) qui
-> produisent en idle. Les bâtiments suivent la chaîne placard clandestin → cave → garage →
-> atelier/showroom → usine/entrepôt/boutique. À réconcilier (§9).
+> **À garder en tête.** Dans le build actuel, les Marteaux sont déjà un pont idle ↔ actif :
+> ils ajoutent au gain **du clic** un bonus proportionnel au nombre d'employés
+> (`bonusMarteaux`, `src/engine/production.js`). Les garder tels quels, c'est garder ce
+> pont, à articuler avec celui qui reste à concevoir (§9, question 1).
 
 ### 5.2 Conception (Bureau d'étude) — la collection de handpans
 
@@ -204,15 +220,20 @@ rejouer certains morceaux.
 - Le mécanisme fait converger Conception (le bon instrument) et Studio (les bons patterns).
 - **Ouvert** : droits des morceaux et accord des artistes avant publication.
 
-**Ouvert, structurant — comment joue-t-on un pattern assigné ?**
+**Jouer un pattern = le reconnaître au vol — Décidé.** On joue librement ; le jeu
+reconnaît un pattern assigné dans le flux de notes et paie son bonus. Le mode dédié actuel
+(bouton « Jouer », gain crédité en fin de pattern) disparaît. C'est ce qui permet
+d'**enchaîner** les patterns pour rejouer un morceau.
 
-- (a) Comme aujourd'hui : on le **lance** (bouton), le jeu passe dans un mode dédié et
-  crédite le gain à la fin.
-- (b) **Détection libre** : on joue librement et le jeu **reconnaît** au vol un pattern
-  assigné dans le flux de notes.
-- **Proposition** : (b). C'est plus proche du geste du musicien, et c'est ce qui permet
-  d'**enchaîner** des patterns pour rejouer un morceau ; avec (a), l'enchaînement devient
-  artificiel.
+Ouvert, à régler avant d'implémenter la reconnaissance :
+
+- **Rythme** : exige-t-on le bon rythme, ou seulement le bon ordre ? (Le niveau de
+  difficulté « rythme » suppose qu'il compte.)
+- **Chevauchements** : un pattern peut en contenir un autre (`D-D-D-D` dans un flux de
+  dings, `D-1-D-2` au milieu de L'Étoile). Paie-t-on les deux, le plus long, le premier ?
+- **Anti-farm** : rien n'empêche de répéter Dévotion (4 dings) en boucle. Sans garde-fou
+  (cooldown par pattern, rendement décroissant, précision rythmique exigée…), le pattern
+  le plus simple devient la stratégie dominante.
 
 ## 6. Instruments : tout le jeu en 10 notes — Décidé
 
@@ -240,15 +261,15 @@ rejouer certains morceaux.
 
 - **Décidé** : cible principale **portrait mobile** ; desktop jouable ; hébergé sur le
   site ; app mobile à terme.
-- **Proposition** de mise en page :
-  - portrait : handpan en haut, le Sac en **tiroir qui monte du bas** (le panneau latéral
-    du croquis n'a pas la place) ;
-  - paysage / desktop : le panneau latéral du croquis ;
-  - Boutique : une colonne en portrait (4 rayons empilés ou en onglets), deux colonnes en
-    paysage comme sur le croquis.
+- **Décidé** : en portrait, panneaux à balayer (§2).
+- **Proposition** paysage / desktop : le handpan et le Sac côte à côte comme sur le
+  croquis 01 ; la Boutique en deux colonnes comme sur le croquis 02.
 - Implications techniques :
   - **multi-touch** : un joueur de handpan joue à deux mains ; à partir des croches et
     doubles croches, les patterns demandent deux pouces en même temps ;
+  - **swipe contre frappe** : le handpan occupe l'écran, donc un balayage qui démarre sur
+    une note ne doit pas la jouer (et une frappe ne doit pas faire glisser le panneau).
+    Pistes : balayage depuis le bord seulement, ou hors de la surface du pan ;
   - **latence audio** du tap à surveiller (c'est un jeu de rythme) ;
   - garder un site statique sans build facilite le passage en app (PWA ou wrapper natif).
 
@@ -256,16 +277,17 @@ rejouer certains morceaux.
 
 | Sujet | Build actuel | V2 |
 |---|---|---|
-| Navigation | 3 onglets : Instrument / Atelier / Collection | 2 écrans : Jeu / Boutique |
+| Navigation | 3 onglets à boutons : Instrument / Atelier / Collection | panneaux à balayer : Sac ⇠ Handpan (⇢ Boutique) |
 | Équipement | 3 emplacements fixes réservés aux patterns (`MAX_PATTERNS_EQUIPPED`) | le Sac : emplacements achetés, non typés, pouvant rester vides |
+| Jouer un pattern | bouton « Jouer », mode dédié, gain en fin de pattern | reconnaissance au vol dans le jeu libre ; macros qui illuminent les notes |
 | Didgeridoo, backing track, percussions | achats permanents, toujours actifs | items du Music Shop, actifs seulement s'ils sont assignés |
 | Métronome | constante 90 BPM (`METRONOME_BPM`) | item du Music Shop, règles à poser |
 | Handpans | 11 combos figés, 9 à 13 notes | gamme × tonalité, tous en 10 notes |
 | Patterns | séquences d'index de notes | tablatures D-1-D-2…, niveaux ; nouveau catalogue |
 | Combos | pattern + rythme | + morceaux connus (patterns enchaînés sur le bon instrument) |
-| Marteaux | bonus au clic × effectif | automatisations de l'Atelier (pans/s) |
-| Bâtiments | placard → cave → garage → atelier/showroom → usine/entrepôt/boutique | déménagements placard → atelier → hangar → usine… |
-| Employés, améliorations génériques, Accordage Ultime | présents | non évoqués (§9) |
+| Employés, marteaux, machines | présents | gardés tels quels |
+| Bâtiments | placard → cave → garage → atelier/showroom → usine/entrepôt/boutique | déménagements placard → atelier → hangar → usine… (à réconcilier) |
+| Améliorations génériques, Accordage Ultime | présents | à confirmer (§9) |
 
 Point favorable : le timing des patterns est déjà exprimé en temps musicaux et converti
 depuis le BPM (`patternStepTimesMs`, `src/data/patterns.js`). Le moteur est prêt pour un
@@ -276,15 +298,13 @@ tempo variable.
 Les plus structurantes d'abord.
 
 1. **Pont idle ↔ actif.** Le Sac ne booste que le jeu actif, l'Atelier que l'idle.
-   Qu'est-ce qui relie les deux branches ? (Aujourd'hui : la synergie Marteaux × effectif.)
-   Pistes : emplacements du Sac achetés à l'Atelier, déménagements qui débloquent des
-   emplacements, une part du gain actif qui accélère l'atelier…
-2. **Jouer un pattern** : lancement explicite ou détection libre dans le flux de notes
+   Qu'est-ce qui relie les deux branches, en plus des Marteaux (§5.1) ? À concevoir, en
+   lien avec le décor (croquis 03).
+2. **Reconnaissance des patterns** : rythme exigé ? chevauchements ? garde-fou anti-farm
    (§5.4) ?
 3. **Cumul des multiplicateurs du Sac** : additif, multiplicatif, mixte (§4.4) ?
-4. **Employés, améliorations génériques, Accordage Ultime** : gardés, fondus dans
-   l'Atelier, supprimés ?
-5. **Navigation** entre les deux écrans.
+4. **Améliorations génériques, Accordage Ultime** : gardés avec le reste de l'idle ?
+5. **Navigation** : place de la Boutique dans le carrousel ; équivalent desktop.
 6. **Instrument** : emplacement dédié ou emplacement libre (§4.2) ?
 7. **Emplacements** : rayon d'achat et courbe de prix.
 8. **Métronome** : tempo choisi par le joueur ? effet du tempo sur le gain ? sens exact de
@@ -297,6 +317,8 @@ Les plus structurantes d'abord.
 12. **Hachures dans la Boutique** (ex. D Sabye 9, hachuré avec son prix) : « pas assez de
     pans » ou « pas encore débloqué » ? Les deux états méritent des rendus distincts.
 13. **Morceaux connus** : droits et accord des artistes.
+14. **Déménagements** : réconcilier placard → atelier → hangar → usine avec la chaîne de
+    bâtiments du build (§5.1).
 
 ## 10. Pistes (non décidées)
 
@@ -312,3 +334,6 @@ Les plus structurantes d'abord.
 - **2026-11-28** — Croquis 01 (écran de jeu) et 02 (boutique), explications de l'artisan :
   deux écrans, le Sac, les 4 rayons, patterns = mouvements, niveaux de patterns, morceaux
   connus, tout en 10 notes, mobile d'abord.
+- **2026-11-28 (suite)** — Réponses de l'artisan : panneaux à balayer, macros de patterns
+  qui illuminent les notes, reconnaissance des patterns au vol, système idle gardé. Croquis
+  03 (décor de rue) reçu, en discussion ; le pont idle ↔ actif reste à concevoir.
