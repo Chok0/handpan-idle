@@ -31,6 +31,8 @@ mobile (§7).
    gamme permet selon son nombre de notes et sa tonalité.
 3. **Mobile d'abord.** Inspiration Cookie Clicker, jeu hébergé sur le site, jouable sur
    mobile comme sur desktop ; à terme, une app mobile.
+4. **Une double histoire qui se croise.** Côté jeu, on joue dans des lieux toujours plus
+   beaux ; côté production, l'atelier doré devient une usine qui crache de l'huile (§11).
 
 ## 2. Architecture : panneaux à balayer
 
@@ -225,15 +227,20 @@ reconnaît un pattern assigné dans le flux de notes et paie son bonus. Le mode 
 (bouton « Jouer », gain crédité en fin de pattern) disparaît. C'est ce qui permet
 d'**enchaîner** les patterns pour rejouer un morceau.
 
-Ouvert, à régler avant d'implémenter la reconnaissance :
+À régler avant d'implémenter la reconnaissance :
 
 - **Rythme** : exige-t-on le bon rythme, ou seulement le bon ordre ? (Le niveau de
   difficulté « rythme » suppose qu'il compte.)
 - **Chevauchements** : un pattern peut en contenir un autre (`D-D-D-D` dans un flux de
   dings, `D-1-D-2` au milieu de L'Étoile). Paie-t-on les deux, le plus long, le premier ?
-- **Anti-farm** : rien n'empêche de répéter Dévotion (4 dings) en boucle. Sans garde-fou
-  (cooldown par pattern, rendement décroissant, précision rythmique exigée…), le pattern
-  le plus simple devient la stratégie dominante.
+- **Anti-farm — Décidé** : chaque pattern a un **temps de recharge** après usage, pour
+  pousser le joueur à **jongler** entre ses patterns ; le bonus est **proportionnel à la
+  difficulté** du pattern. Effet de bord voulu : plus d'emplacements dans le Sac, plus de
+  patterns à faire tourner. Ouvert : durée de la recharge (fixe ou liée à la difficulté ?)
+  et son affichage (la macro qui se recharge visuellement ?).
+- **Recharge et morceaux connus** : un morceau qui répète un même pattern serait bloqué par
+  la recharge. Pistes : suspendre la recharge pendant un morceau en cours, ou reconnaître
+  le morceau comme un tout.
 
 ## 6. Instruments : tout le jeu en 10 notes — Décidé
 
@@ -297,35 +304,82 @@ tempo variable.
 
 Les plus structurantes d'abord.
 
-1. **Pont idle ↔ actif.** Le Sac ne booste que le jeu actif, l'Atelier que l'idle.
-   Qu'est-ce qui relie les deux branches, en plus des Marteaux (§5.1) ? À concevoir, en
-   lien avec le décor (croquis 03).
-2. **Reconnaissance des patterns** : rythme exigé ? chevauchements ? garde-fou anti-farm
-   (§5.4) ?
-3. **Cumul des multiplicateurs du Sac** : additif, multiplicatif, mixte (§4.4) ?
-4. **Améliorations génériques, Accordage Ultime** : gardés avec le reste de l'idle ?
-5. **Navigation** : place de la Boutique dans le carrousel ; équivalent desktop.
-6. **Instrument** : emplacement dédié ou emplacement libre (§4.2) ?
-7. **Emplacements** : rayon d'achat et courbe de prix.
-8. **Métronome** : tempo choisi par le joueur ? effet du tempo sur le gain ? sens exact de
+1. **Pont idle ↔ actif.** La double histoire (§11) en donne le sens ; reste la mécanique.
+   En plus des Marteaux (§5.1), qu'est-ce qui relie les deux branches ? Pistes au §10.
+2. **La descente côté production est-elle obligatoire ?** Si oui, le jeu fait de la
+   satire ; si le joueur peut ralentir ou refuser l'usine (à un prix), c'est un dilemme.
+   Et où voit-on le décor de production (fond du rayon Atelier, panneau dédié) ?
+3. **Reconnaissance des patterns** : rythme exigé ? chevauchements ? durée de recharge ?
+   recharge pendant un morceau (§5.4) ?
+4. **Cumul des multiplicateurs du Sac** : additif, multiplicatif, mixte (§4.4) ?
+5. **Améliorations génériques, Accordage Ultime** : gardés avec le reste de l'idle ?
+6. **Navigation** : place de la Boutique dans le carrousel ; équivalent desktop.
+7. **Instrument** : emplacement dédié ou emplacement libre (§4.2) ?
+8. **Emplacements** : rayon d'achat et courbe de prix.
+9. **Métronome** : tempo choisi par le joueur ? effet du tempo sur le gain ? sens exact de
    « BPM +10 » ?
-9. **Tonalités** : débloquées par gamme ou pour toutes ?
-10. **Note cyclope et numérotation** : position de la 10ᵉ note, convention de numérotation
+10. **Tonalités** : débloquées par gamme ou pour toutes ?
+11. **Note cyclope et numérotation** : position de la 10ᵉ note, convention de numérotation
     des champs.
-11. **Petits ronds** devant les items de l'Atelier (croquis) : compteur possédé, pastille
+12. **Petits ronds** devant les items de l'Atelier (croquis) : compteur possédé, pastille
     « achetable » ?
-12. **Hachures dans la Boutique** (ex. D Sabye 9, hachuré avec son prix) : « pas assez de
+13. **Hachures dans la Boutique** (ex. D Sabye 9, hachuré avec son prix) : « pas assez de
     pans » ou « pas encore débloqué » ? Les deux états méritent des rendus distincts.
-13. **Morceaux connus** : droits et accord des artistes.
-14. **Déménagements** : réconcilier placard → atelier → hangar → usine avec la chaîne de
-    bâtiments du build (§5.1).
+14. **Morceaux connus** : droits et accord des artistes.
+15. **Lieux** : liste des lieux de jeu entre la rue et les sommets ; chaîne de production
+    (petit atelier → hangar → usine) à réconcilier avec les bâtiments du build (§5.1).
+16. **Croquis 03** : le disque quadrillé en bas (plaque d'égout, ou place du handpan ?) et
+    le tag sur le mur (sens particulier, ou ambiance ?).
 
 ## 10. Pistes (non décidées)
+
+**Pour le pont idle ↔ actif** (question 1) :
+
+- **Déménagements croisés.** Chaque nouveau lieu de jeu se débloque par un palier de
+  production, et inversement. Pour monter vers la montagne, il faut descendre dans
+  l'usine : le croisement des deux histoires devient une règle du jeu.
+- **Synergie dans les deux sens.** Idle → actif : les Marteaux (existants). Actif → idle :
+  bien jouer (patterns, morceaux) donne un coup de fouet temporaire à la production,
+  « l'atelier travaille en musique ».
+- **Prestige : le retour à l'atelier.** Quand l'usine touche le fond, on peut tout
+  plaquer : la production repart de zéro dans le petit atelier doré, et l'on garde ce qui
+  a été gagné côté jeu (lieux, patterns, gammes) plus un bonus permanent. Le build actuel
+  n'a pas de prestige (l'Accordage Ultime est « sans reset »).
+
+**Autres** :
 
 - **Accompagnateurs accordés.** Un drone (didgeridoo, shruti box…) sonne dans une
   tonalité. Il ne booste que si l'instrument joué est dans la même tonalité : les
   tonalités prennent un sens de jeu en dehors des morceaux connus, et c'est juste
   musicalement. Effet de bord : il redonne du poids au retrait d'office (§4.3).
+
+## 11. La double histoire — Décidé
+
+Deux lieux, deux trajectoires opposées, qui se croisent :
+
+| | Côté jeu (actif) | Côté production (idle) |
+|---|---|---|
+| Ce qu'on voit | les endroits où l'on joue | les lieux où l'on fabrique |
+| Au début | une **rue sale** (croquis 03) | un **petit atelier baigné de lumière dorée**, le fantasme du luthier artisan |
+| Ensuite | des endroits toujours plus beaux | le hangar, puis l'usine |
+| À la fin | le **sommet d'une montagne**, la **forêt enchantée**… | une **usine froide qui crache de l'huile** |
+| Trajectoire | ascendante, progression positive | descendante |
+| Récit | toujours plus de pans pour jouer et émerveiller | toujours plus de pans pour se vautrer dans un capitalisme diabolique |
+
+- Les deux modes de jeu portent chacun une histoire : le jeu actif est celui du musicien,
+  l'idle est celui de l'argent qui travaille sans vous.
+- **Proposition (direction artistique)** : des palettes en miroir. La rue du début partage
+  le gris froid de l'usine de fin ; la lumière dorée de l'atelier du début annonce celle
+  des sommets. Les couleurs changent de camp au fil de la partie.
+- **Proposition (production des décors)** : livrer chaque décor en calques séparés (fond,
+  sol, objets en PNG transparents). Ça permet de l'adapter à tous les ratios d'écran
+  (l'image 03 est en 1:1,41, un téléphone en ~1:2,17), d'animer et de rendre cliquables les
+  objets, et de faire évoluer un lieu sans le repeindre.
+- **Point de vigilance** : le handpan est gris aujourd'hui ; posé sur le trottoir gris de
+  la rue, il disparaît. Un pan bronze (nitruré) et une ombre portée le feraient ressortir.
+- Références du genre : la « Grandmapocalypse » de Cookie Clicker (le jeu s'assombrit à
+  mesure qu'on produit, avec un moyen de l'apaiser) et *Universal Paperclips* (la
+  production qui dévore le monde).
 
 ---
 
@@ -337,3 +391,5 @@ Les plus structurantes d'abord.
 - **2026-11-28 (suite)** — Réponses de l'artisan : panneaux à balayer, macros de patterns
   qui illuminent les notes, reconnaissance des patterns au vol, système idle gardé. Croquis
   03 (décor de rue) reçu, en discussion ; le pont idle ↔ actif reste à concevoir.
+- **2026-11-28 (suite)** — La double histoire (lieux de jeu ascendants, lieux de production
+  descendants) ; recharge des patterns et bonus proportionnel à la difficulté.
