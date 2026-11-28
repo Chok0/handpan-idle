@@ -1,0 +1,314 @@
+# PanIdle V2 — Spec de refonte : organisation du jeu
+
+> **Statut : brouillon vivant.** Construit à partir des croquis de l'artisan
+> (`docs/croquis/`) et de ses explications ; chaque nouveau croquis l'enrichit.
+> Pour les sujets qu'elle couvre, cette spec **remplace** le GDD d'origine
+> (`GDD_HandpanClicker.md`, absent du dépôt) et l'organisation du build actuel
+> (3 onglets Instrument / Atelier / Collection). Le reste demeure régi par le GDD et
+> `DECISIONS.md` jusqu'à nouvel ordre.
+>
+> Conventions : **Décidé** = tranché par l'artisan · **Proposition** = suggestion à
+> valider · **Ouvert** = question en attente (liste complète au §9).
+
+| Croquis | Contenu |
+|---|---|
+| `docs/croquis/01-ecran-jeu.jpg` | Écran de jeu et panneau d'équipement (le Sac) |
+| `docs/croquis/02-boutique.jpg` | Boutique, 4 rayons |
+
+Les croquis sont en paysage : c'était un essai de format, la cible est le portrait mobile (§7).
+
+---
+
+## 1. Intentions
+
+1. **Équilibre idle ↔ actif.** Le jeu est un équilibre entre un idle game (l'atelier
+   produit des handpans tout seul) et un jeu de clic actif qui est en réalité un **jeu de
+   rythme** : on joue de l'instrument.
+2. **Découvrir les gammes en jouant.** D'habitude on explore les gammes passivement
+   (Handpaner, vidéos YouTube). Ici le joueur les découvre activement : ce que chaque
+   gamme permet selon son nombre de notes et sa tonalité.
+3. **Mobile d'abord.** Inspiration Cookie Clicker, jeu hébergé sur le site, jouable sur
+   mobile comme sur desktop ; à terme, une app mobile.
+
+## 2. Architecture : deux écrans
+
+```
+        ┌──────── plaque du compteur (♫ 27 000), sur les deux écrans ────────┐
+
+   ÉCRAN JEU                                   ÉCRAN BOUTIQUE
+   ─ le handpan, on joue                ⇄      ─ Atelier      (automatisations)
+   ─ le Sac (équipement)                       ─ Conception   (gammes, tonalités)
+                                               ─ Music Shop   (la jam)
+                                               ─ Studio       (patterns)
+```
+
+- **Décidé** : deux écrans. Au Jeu on joue et on équipe ; à la Boutique on achète.
+- **Décidé** : chaque rayon de la Boutique alimente une partie du Jeu.
+
+  | Rayon | Ce qu'il alimente |
+  |---|---|
+  | Atelier | la production idle (pans/s), les déménagements, les emplacements du Sac (croquis : « Unlock à l'atelier », à confirmer) |
+  | Conception | l'instrument joué (gamme × tonalité) |
+  | Music Shop | l'orchestre : métronome, instruments d'accompagnement, assignés dans le Sac |
+  | Studio | les patterns, assignés dans le Sac |
+
+- **Décidé** : la plaque du compteur (trapèze, façon enseigne d'atelier) est commune aux
+  deux écrans.
+- **Ouvert** : la navigation entre les deux écrans (non dessinée).
+
+## 3. Écran Jeu
+
+- Le handpan actif occupe l'écran, le compteur au-dessus.
+- **On tape sur les notes : la note sonne et rapporte des pans.** Le gain de chaque note
+  est multiplié par ce qui est assigné dans le Sac (§4).
+- Jouer sur l'instrument un pattern assigné rapporte un bonus. Enchaîner les bons patterns
+  sur le bon instrument rejoue un morceau connu et déclenche un **combo** (§5.4).
+- Le Sac s'ouvre depuis cet écran (panneau repliable : poignée « ‹ » sur le croquis).
+
+## 4. Le Sac — l'usine à combos du jeu actif
+
+L'inventaire / l'équipement. Tout ce qui y est assigné a été **acheté au préalable** à la
+Boutique et agit comme **multiplicateur sur les pans gagnés à chaque note jouée**.
+
+### 4.1 Contenu
+
+- l'instrument en jeu ;
+- les patterns équipés ;
+- les accompagnateurs de l'orchestre (métronome, didgeridoo…).
+
+### 4.2 Emplacements non typés — Décidé
+
+- Un emplacement n'est réservé à aucun type : on y assigne **ce qu'on veut** parmi les
+  multiplicateurs déjà achetés (un pattern, un accompagnateur…). Le croquis séparait
+  encore « Patterns équipés » et « Orchestre » ; cette séparation est abandonnée au profit
+  d'une réserve commune.
+- Trois états d'emplacement :
+
+  | État | Signification | Rendu (croquis) |
+  |---|---|---|
+  | verrouillé | pas encore acheté, s'achète à la Boutique | grisé / hachuré |
+  | libre | acheté, rien d'assigné | case vide |
+  | occupé | un multiplicateur assigné | vignette + nom |
+
+- Un emplacement acheté **peut rester vide**.
+- **Proposition** : l'instrument a un emplacement à part, toujours occupé (on joue
+  toujours sur un instrument), qui ne consomme pas un emplacement libre.
+- **Ouvert** : rayon d'achat des emplacements et courbe de prix.
+
+### 4.3 Changement d'instrument — Décidé
+
+Quand on change d'instrument, les éléments assignés **incompatibles** avec le nouvel
+instrument sont **retirés d'office**, et le joueur doit rééquiper ses emplacements.
+Exemple : un pattern qui utilise la note 11, quand on revient sur un instrument à 9 notes.
+
+- **Proposition** : l'élément retiré retourne dans l'inventaire (il n'est pas perdu) et
+  son emplacement redevient *libre*. Le retrait est **annoncé** au joueur (quoi, pourquoi) :
+  jamais de retrait silencieux d'un choix du joueur, principe déjà appliqué dans le build
+  actuel (`DECISIONS.md`, section Patterns équipés).
+- Avec « tout en 10 notes » (§6), ce cas devient rare en V2. Il redeviendra central avec
+  l'extension « notes supplémentaires », ou si des accompagnateurs dépendent de la
+  tonalité (§10).
+
+### 4.4 Règles par multiplicateur — Ouvert
+
+L'artisan établit la liste des multiplicateurs et pose la règle de chacun. À trancher en
+même temps : **comment ils se cumulent** (additif ou multiplicatif). C'est ce réglage qui
+décide si le Sac reste équilibrable : plusieurs emplacements multiplicatifs entre eux font
+exploser les chiffres.
+
+Fiche proposée, une par multiplicateur :
+
+| Champ | Exemple |
+|---|---|
+| nom · rayon · prix | Didgeridoo · Music Shop · 8 000 |
+| effet | ×? sur chaque note jouée |
+| condition d'activation | toujours / en rythme / pendant un pattern… |
+| compatibilité | toutes gammes / tonalité D seulement… |
+| cumul | additif avec… / multiplicatif avec… |
+
+## 5. Écran Boutique — 4 familles
+
+### 5.1 Atelier — les automatisations (idle)
+
+- L'équipement de l'atelier, **marteau, marteau pneumatique, etc.**, produit un certain
+  nombre de **handpans par seconde**. C'est la branche idle.
+- C'est aussi là qu'on débloque les **déménagements** : placard → atelier → hangar →
+  usine → …
+- Croquis : Marteaux 100 (+1), Marteau pneumatique 1 000 (+1).
+
+> **Changement par rapport au build actuel.** Aujourd'hui les Marteaux ne produisent pas :
+> ils ajoutent un bonus **au clic** multiplié par le nombre d'employés (`bonusMarteaux`,
+> `src/engine/production.js`), et ce sont les **employés** (apprenti → master tuner) qui
+> produisent en idle. Les bâtiments suivent la chaîne placard clandestin → cave → garage →
+> atelier/showroom → usine/entrepôt/boutique. À réconcilier (§9).
+
+### 5.2 Conception (Bureau d'étude) — la collection de handpans
+
+- Acheter de **nouvelles gammes** (croquis : D Amara 9 · 3 500, D Sabye 9 · 7 000).
+- **Débloquer des tonalités** pour jouer la même gamme transposée (croquis : Tonalité E ·
+  10 000).
+- Améliorer une gamme vers sa version à notes supplémentaires : **reporté en extension**
+  (§6).
+- C'est ici qu'on travaille sa collection. Un instrument = **gamme × tonalité**. Les
+  combinaisons comptent parce que les morceaux connus exigent un instrument précis (§5.4).
+- **Ouvert** : une tonalité se débloque-t-elle pour une gamme, ou pour toutes ?
+
+### 5.3 Music Shop — la jam
+
+- Des upgrades à **assigner dans le Sac** : le **métronome** et des **instruments
+  d'accompagnement** qui enrichissent l'orchestre (croquis : Métronome BPM +10,
+  Didgeridoo · 8 000).
+- Rôle : **booster les pans gagnés quand on joue**.
+- **Ouvert** : règles du métronome. Le croquis montre « BPM +10 » à l'achat et un réglage
+  « ‹ 60 BPM › » dans le Sac : le joueur choisit-il son tempo ? Un tempo plus rapide
+  rapporte-t-il plus ?
+
+### 5.4 Studio — les patterns
+
+**Un pattern est un mouvement physique — Décidé.** C'est une tablature de positions
+(D = ding, 1, 2, 3… = numéros des champs de note), pas une mélodie. Le même pattern ne
+sonne donc pas pareil d'une gamme à l'autre : `D-1-D-1` donne tonique-quinte-tonique-quinte
+sur un Kurd, tonique-quarte-tonique-quarte sur un Sabye. Choix assumé, et c'est
+précisément ce qui crée les combos.
+
+- **Proposition** : afficher la numérotation des champs sur l'instrument (au moins au
+  début), sans quoi une tablature reste illisible pour un joueur qui découvre.
+
+**Niveaux — Décidé (barème à affiner).** Le niveau d'un pattern combine trois difficultés :
+
+| Axe | Progression |
+|---|---|
+| nombre de notes | 4 (niveau 1) → 8 (niveau 2) → davantage plus tard |
+| rythme | noires → croches → doubles croches, introduites progressivement |
+| variété de notes | nombre de champs différents utilisés (10ᵉ note comprise, §6) |
+
+**Premiers patterns (croquis)** :
+
+| Nom | Tablature | Notes | Niveau | Prix (croquis) |
+|---|---|---|---|---|
+| Dévotion | D-D-D-D | 4 | 1 | — |
+| Banana Groove | D-1-D-2 | 4 | 1 | — |
+| La Balance | D-4-D-5 | 4 | 1 | 300 |
+| L'Étoile | D-1-D-3-D-6-3-1 | 8 | 2 | (coupé) |
+
+Ils remplacent le catalogue actuel (`src/data/patterns.js` : Premier appel, Zigzag,
+Cascade…).
+
+**Combos et morceaux connus — Décidé (version ultime).** Les bons patterns, joués **dans
+le bon ordre**, sur **le bon instrument** (gamme + tonalité), reproduisent une mélodie
+connue et déclenchent un **maxi bonus**. C'est la boucle de quêtes de fin de jeu :
+rejouer certains morceaux.
+
+- Exemple de l'artisan : *New York* de Sam Maher, joué sur un **C# Kurd 9**. Si l'on a
+  débloqué tous les patterns nécessaires et qu'on les joue dans l'ordre : maxi bonus.
+- Le mécanisme fait converger Conception (le bon instrument) et Studio (les bons patterns).
+- **Ouvert** : droits des morceaux et accord des artistes avant publication.
+
+**Ouvert, structurant — comment joue-t-on un pattern assigné ?**
+
+- (a) Comme aujourd'hui : on le **lance** (bouton), le jeu passe dans un mode dédié et
+  crédite le gain à la fin.
+- (b) **Détection libre** : on joue librement et le jeu **reconnaît** au vol un pattern
+  assigné dans le flux de notes.
+- **Proposition** : (b). C'est plus proche du geste du musicien, et c'est ce qui permet
+  d'**enchaîner** des patterns pour rejouer un morceau ; avec (a), l'enchaînement devient
+  artificiel.
+
+## 6. Instruments : tout le jeu en 10 notes — Décidé
+
+- V2 : **tous les instruments ont 10 notes**, le ding, 8 champs en couronne et une **10ᵉ
+  note en position « cyclope »**, pour rester raccord avec les exigences PANArt.
+- Les instruments à notes supplémentaires (11, 12, 13…) deviennent un **chantier futur /
+  une extension**.
+- Pourquoi :
+  - un pattern étant un mouvement physique, une **disposition unique** donne toute sa
+    valeur à la mémoire du geste : le joueur apprend une carte de l'instrument, valable
+    partout ;
+  - davantage de notes alourdissait le jeu, de la difficulté sans intérêt ;
+  - la Conception se réduit à gamme × tonalité, et l'incompatibilité au changement
+    d'instrument (§4.3) devient l'exception.
+- Conséquence data : `src/data/master-pans.js` passe de 11 handpans figés (9 à 13 notes,
+  tonalité incluse) à une liste de **gammes en 10 notes** et une liste de **tonalités**.
+- **Donnée à corriger** : dans le build actuel, le « C Sabye » (`C3 G3 Ab3 Bb3 C4 D4 Eb4
+  F4 G4`) a exactement les intervalles d'un Kurd : c'est un Kurd en C. Le vrai Sabye place
+  la quarte en note 1 (cf. l'exemple `D-1` ci-dessus). Les gammes seront à fournir ou
+  valider par l'artisan lors de la refonte de la Conception.
+- **Ouvert** : position exacte de la note cyclope (le rendu SVG place aujourd'hui toutes
+  les notes en cercle) et convention de numérotation des champs.
+
+## 7. Format : mobile d'abord
+
+- **Décidé** : cible principale **portrait mobile** ; desktop jouable ; hébergé sur le
+  site ; app mobile à terme.
+- **Proposition** de mise en page :
+  - portrait : handpan en haut, le Sac en **tiroir qui monte du bas** (le panneau latéral
+    du croquis n'a pas la place) ;
+  - paysage / desktop : le panneau latéral du croquis ;
+  - Boutique : une colonne en portrait (4 rayons empilés ou en onglets), deux colonnes en
+    paysage comme sur le croquis.
+- Implications techniques :
+  - **multi-touch** : un joueur de handpan joue à deux mains ; à partir des croches et
+    doubles croches, les patterns demandent deux pouces en même temps ;
+  - **latence audio** du tap à surveiller (c'est un jeu de rythme) ;
+  - garder un site statique sans build facilite le passage en app (PWA ou wrapper natif).
+
+## 8. Écart avec le build actuel
+
+| Sujet | Build actuel | V2 |
+|---|---|---|
+| Navigation | 3 onglets : Instrument / Atelier / Collection | 2 écrans : Jeu / Boutique |
+| Équipement | 3 emplacements fixes réservés aux patterns (`MAX_PATTERNS_EQUIPPED`) | le Sac : emplacements achetés, non typés, pouvant rester vides |
+| Didgeridoo, backing track, percussions | achats permanents, toujours actifs | items du Music Shop, actifs seulement s'ils sont assignés |
+| Métronome | constante 90 BPM (`METRONOME_BPM`) | item du Music Shop, règles à poser |
+| Handpans | 11 combos figés, 9 à 13 notes | gamme × tonalité, tous en 10 notes |
+| Patterns | séquences d'index de notes | tablatures D-1-D-2…, niveaux ; nouveau catalogue |
+| Combos | pattern + rythme | + morceaux connus (patterns enchaînés sur le bon instrument) |
+| Marteaux | bonus au clic × effectif | automatisations de l'Atelier (pans/s) |
+| Bâtiments | placard → cave → garage → atelier/showroom → usine/entrepôt/boutique | déménagements placard → atelier → hangar → usine… |
+| Employés, améliorations génériques, Accordage Ultime | présents | non évoqués (§9) |
+
+Point favorable : le timing des patterns est déjà exprimé en temps musicaux et converti
+depuis le BPM (`patternStepTimesMs`, `src/data/patterns.js`). Le moteur est prêt pour un
+tempo variable.
+
+## 9. Questions ouvertes
+
+Les plus structurantes d'abord.
+
+1. **Pont idle ↔ actif.** Le Sac ne booste que le jeu actif, l'Atelier que l'idle.
+   Qu'est-ce qui relie les deux branches ? (Aujourd'hui : la synergie Marteaux × effectif.)
+   Pistes : emplacements du Sac achetés à l'Atelier, déménagements qui débloquent des
+   emplacements, une part du gain actif qui accélère l'atelier…
+2. **Jouer un pattern** : lancement explicite ou détection libre dans le flux de notes
+   (§5.4) ?
+3. **Cumul des multiplicateurs du Sac** : additif, multiplicatif, mixte (§4.4) ?
+4. **Employés, améliorations génériques, Accordage Ultime** : gardés, fondus dans
+   l'Atelier, supprimés ?
+5. **Navigation** entre les deux écrans.
+6. **Instrument** : emplacement dédié ou emplacement libre (§4.2) ?
+7. **Emplacements** : rayon d'achat et courbe de prix.
+8. **Métronome** : tempo choisi par le joueur ? effet du tempo sur le gain ? sens exact de
+   « BPM +10 » ?
+9. **Tonalités** : débloquées par gamme ou pour toutes ?
+10. **Note cyclope et numérotation** : position de la 10ᵉ note, convention de numérotation
+    des champs.
+11. **Petits ronds** devant les items de l'Atelier (croquis) : compteur possédé, pastille
+    « achetable » ?
+12. **Hachures dans la Boutique** (ex. D Sabye 9, hachuré avec son prix) : « pas assez de
+    pans » ou « pas encore débloqué » ? Les deux états méritent des rendus distincts.
+13. **Morceaux connus** : droits et accord des artistes.
+
+## 10. Pistes (non décidées)
+
+- **Accompagnateurs accordés.** Un drone (didgeridoo, shruti box…) sonne dans une
+  tonalité. Il ne booste que si l'instrument joué est dans la même tonalité : les
+  tonalités prennent un sens de jeu en dehors des morceaux connus, et c'est juste
+  musicalement. Effet de bord : il redonne du poids au retrait d'office (§4.3).
+
+---
+
+## Historique
+
+- **2026-11-28** — Croquis 01 (écran de jeu) et 02 (boutique), explications de l'artisan :
+  deux écrans, le Sac, les 4 rayons, patterns = mouvements, niveaux de patterns, morceaux
+  connus, tout en 10 notes, mobile d'abord.

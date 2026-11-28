@@ -7,6 +7,9 @@ la monnaie du jeu. Développé pour **Mistral Pans**, fabricant artisanal de han
 Le brief de conception complet est `GDD_HandpanClicker.md` (à la racine, si présent dans
 votre checkout) — ce README documente le **projet tel que construit**, pas le brief.
 
+**Refonte V2 en cours** : `SPEC_V2.md` décrit la nouvelle organisation du jeu (croquis de
+référence dans `docs/croquis/`). Elle prime sur le GDD pour les sujets qu'elle couvre.
+
 ---
 
 ## Démarrer en local
