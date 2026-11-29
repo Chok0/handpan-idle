@@ -181,8 +181,8 @@ export const TOLERANCE_RYTHME = 0.15;
 // entre les intervalles joués et ceux du pattern (null = l'ordre seul compte).
 export const NIVEAUX_PATTERN = {
   1: { notes: 4, mult: 3, rechargeS: 8, toleranceRythme: null },
-  2: { notes: 8, mult: 6, rechargeS: 12, toleranceRythme: 0.45 },
-  3: { notes: 16, mult: 12, rechargeS: 20, toleranceRythme: 0.35 },
+  2: { notes: 8, mult: 6, rechargeS: 12, toleranceRythme: 0.3 },
+  3: { notes: 16, mult: 12, rechargeS: 20, toleranceRythme: 0.25 },
 };
 
 // Tablature : 'D' = ding, 1-8 = couronne (du grave à l'aigu), 9 = cyclope.
