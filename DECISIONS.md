@@ -332,6 +332,34 @@ strictement nul.
   visuellement au-dessus au moment du clic. `dismissModals()` avant le clic, comme partout
   ailleurs dans la suite e2e.
 
+## Mode dev et moteur entièrement piloté par les données (outillage d'équilibrage)
+
+Demande de l'artisan : « extraire les données de mes parties et moduler mes courbes de
+progression avant un reset ».
+
+- **Le moteur codait en dur une partie de ses valeurs.** `globalProductionMultiplier` et
+  `employeesMax` utilisaient `1.1`, `1.15`, `5`, `15`… au lieu de lire `multPer`,
+  `employeesMaxPer`, `mult` dans `balance-constants.js` : changer ces champs ne changeait
+  rien. Ils lisent désormais les tables (mêmes valeurs, tests inchangés). C'est la condition
+  pour qu'un réglage du mode dev, qui écrit dans ces tables, ait un effet.
+- **Les réglages écrivent dans les tables de données**, que le moteur relit à chaque calcul :
+  aucun câblage supplémentaire par valeur. Seuls trois leviers sans champ propre passent par
+  `src/data/tuning-runtime.js` (croissance des prix, × production idle, × gains actifs), neutres
+  par défaut. Appliquer repart toujours des valeurs d'origine (capturées au chargement) :
+  appliquer deux fois ne multiplie pas deux fois.
+- **Le moteur n'est pas modifié pour l'enregistrement** : `src/dev/session.js` enveloppe ses
+  méthodes publiques (tick, click, achats, jalons) seulement en mode dev.
+- **Les réglages ne s'appliquent qu'en mode dev**, sur l'appareil qui les a posés : un joueur
+  ordinaire ne peut jamais hériter d'une courbe de test.
+- **Une partie accélérée, trichée ou réglée en cours de route est marquée comme telle** dans
+  ses exports et l'historique : sinon on compare des courbes qui ne se comparent pas.
+- **« Appliquer et recommencer »** archive la partie (résumé + courbes compactes, 48 points par
+  métrique) avant d'effacer la sauvegarde : c'est ce qui permet de superposer la courbe
+  suivante à la précédente.
+- Couleurs des courbes (teal = partie en cours, orange pointillé = précédente) validées pour
+  la vision des couleurs et le contraste sur le fond `#1E1B17` ; le gris initialement prévu
+  pour la partie précédente échouait au contrôle.
+
 ## Notes de testing (pas des bugs produit)
 
 - **Clics `{ force: true }` sur `.note-group` dans les tests e2e** : la respiration idle

@@ -10,6 +10,27 @@ votre checkout) — ce README documente le **projet tel que construit**, pas le 
 **Refonte V2 en cours** : `SPEC_V2.md` décrit la nouvelle organisation du jeu (croquis de
 référence dans `docs/croquis/`). Elle prime sur le GDD pour les sujets qu'elle couvre.
 
+## Mode dev (équilibrage)
+
+Ajouter `?dev` à l'adresse du jeu (`http://127.0.0.1:8080/?dev`, ou l'URL publique) fait
+apparaître un bouton **DEV** en bas à gauche ; il reste actif sur cet appareil jusqu'à
+`?dev=0`. Un joueur ordinaire ne voit rien. Le panneau enregistre la partie (achats, jalons,
+instantanés toutes les 5 s, part jouée/idle), compare ses courbes à la partie précédente,
+montre le temps de retour de chaque achat, règle les courbes (globalement, par famille ou
+valeur par valeur) et relance une partie avec ces réglages. Exports JSON et CSV dans
+l'onglet Données. Code : `src/dev/` ; les réglages ne s'appliquent qu'en mode dev.
+
+## Équilibrage V2 (simulation)
+
+```bash
+npm run v2:simuler    # simule 5 profils de joueurs → docs/equilibrage-v2-simulation.md
+npm run v2:calibrer   # recalcule les prix à partir du calendrier cible, puis simule
+```
+
+Le rythme du jeu se règle dans `src/data/v2/calendrier.js` (quand chaque nouveauté doit
+arriver) ; les prix (`src/data/v2/prix.js`) en sont déduits, ils ne s'éditent pas à la main.
+Voir `SPEC_V2.md` §8.
+
 ---
 
 ## Démarrer en local
@@ -83,6 +104,8 @@ src/
     economy.js, production.js, unlocks.js, purchases.js, ...
   audio/synth.js          # synthèse Web Audio (aucun fichier audio importé, §8 du GDD)
   render/                 # SVG procédural + les 3 écrans (Principal/Atelier/Handpan)
+  dev/                    # mode dev (?dev) : enregistreur, réglages, rentabilité, panneau
+  data/v2/                # économie V2 proposée, calendrier cible, prix calibrés
   main.js                 # bootstrap : assemble engine + audio + rendu + boucle de jeu
 tests/
   unit/                   # Vitest — une chose testée = une formule/fonction pure
