@@ -5,9 +5,13 @@ import {
   TOOLS,
   EMPLOYEE_TIERS,
   BUILDINGS_NIVEAU1,
+  BUILDINGS_NIVEAU2,
+  BUILDINGS_NIVEAU3,
+  MULTIPLIERS,
   PASSIVE_CLICK_UPGRADES,
   ACCORDAGE_ULTIME,
 } from '../data/balance-constants.js';
+import { RUNTIME_TUNING } from '../data/tuning-runtime.js';
 import { getMasterPan } from '../data/master-pans.js';
 import { GENERIC_UPGRADES } from '../data/generic-upgrades.js';
 import { getMetricValue, clampFinite } from './economy.js';
@@ -76,32 +80,35 @@ export function computeClickGain(state, { rhythmBonus = 1, patternBonus = 1 } = 
     passiveClickMultiplier(state) *
     rhythmBonus *
     patternBonus *
-    accordageUltimeMultiplier(state);
+    accordageUltimeMultiplier(state) *
+    RUNTIME_TUNING.activeMult;
   return clampFinite(gain); // garde-fou anti-overflow, voir globalProductionMultiplier
 }
 
-/** Plafond d'employés dérivé des bâtiments possédés (§5.3). */
+/** Plafond d'employés dérivé des bâtiments possédés (§5.3) — lu dans les tables de données. */
 export function employeesMax(state) {
-  const n1 = BUILDINGS_NIVEAU1[state.buildings.niveau1Stage];
-  let max = n1.employeesMax;
-  max += state.buildings.atelier * 5 + state.buildings.showroom * 5;
-  max += state.buildings.usine * 10 + state.buildings.entrepot * 15 + state.buildings.boutique * 10;
+  let max = BUILDINGS_NIVEAU1[state.buildings.niveau1Stage].employeesMax;
+  for (const b of [...BUILDINGS_NIVEAU2, ...BUILDINGS_NIVEAU3]) {
+    max += (state.buildings[b.id] || 0) * b.employeesMaxPer;
+  }
   return max;
 }
 
 /** Multiplicateur de production globale cumulé : bâtiments (niveaux 1/2/3) + multiplicateurs
- * dédiés (Hydro formeuse, Presse hydraulique) + Accordage Ultime. */
+ * dédiés (Hydro formeuse, Presse hydraulique) + Accordage Ultime. Toutes les valeurs sont lues
+ * dans `balance-constants.js` (un seul fichier à toucher pour rééquilibrer). */
 export function globalProductionMultiplier(state) {
   let mult = 1;
-  if (state.buildings.niveau1Stage >= 1) mult *= BUILDINGS_NIVEAU1[1].globalMult; // Cave
-  if (state.buildings.niveau1Stage >= 2) mult *= BUILDINGS_NIVEAU1[2].globalMult; // Garage
-  mult *= Math.pow(1.1, state.buildings.atelier);
-  mult *= Math.pow(1.15, state.buildings.showroom);
-  mult *= Math.pow(1.2, state.buildings.usine);
-  mult *= Math.pow(1.1, state.buildings.entrepot);
-  mult *= Math.pow(1.25, state.buildings.boutique);
-  mult *= Math.pow(1.5, state.multipliers.hydro_formeuse);
-  mult *= Math.pow(1.75, state.multipliers.presse_hydraulique);
+  // Niveau 1 : les étapes s'empilent (Cave puis Garage), l'étape 0 (Placard) vaut ×1.
+  for (let stage = 1; stage <= state.buildings.niveau1Stage; stage++) {
+    mult *= BUILDINGS_NIVEAU1[stage].globalMult;
+  }
+  for (const b of [...BUILDINGS_NIVEAU2, ...BUILDINGS_NIVEAU3]) {
+    mult *= Math.pow(b.multPer, state.buildings[b.id] || 0);
+  }
+  for (const m of Object.values(MULTIPLIERS)) {
+    mult *= Math.pow(m.mult, state.multipliers[m.id] || 0);
+  }
   mult *= accordageUltimeMultiplier(state);
   // Garde-fou anti-overflow (pas un plafond de jeu) : voir clampFinite/SAFE_MAX dans economy.js.
   return clampFinite(mult);
@@ -117,7 +124,9 @@ export function rawEmployeeProduction(state) {
 
 /** Production idle totale (♫/s), toutes synergies incluses. */
 export function productionPerSecond(state) {
-  return clampFinite(rawEmployeeProduction(state) * globalProductionMultiplier(state));
+  return clampFinite(
+    rawEmployeeProduction(state) * globalProductionMultiplier(state) * RUNTIME_TUNING.idleMult
+  );
 }
 
 export { getMetricValue };

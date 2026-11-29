@@ -17,6 +17,7 @@
 // `run` reste transitoire (jamais persisté) : un pattern interrompu se rejoue proprement.
 import { getPattern, patternStepTimesMs, patternToleranceMs } from '../data/patterns.js';
 import { PERCUSSION_TIERS } from '../data/balance-constants.js';
+import { RUNTIME_TUNING } from '../data/tuning-runtime.js';
 import { isOnBeat } from './percussion.js';
 
 /** Part des frappes "sur le temps" nécessaire pour déclencher le combo rythme (défaut). */
@@ -101,6 +102,6 @@ export function finishPatternRun(run, state) {
       ? PERCUSSION_TIERS[state.percussionTier].bonus
       : 1;
 
-  const gain = pattern.gainDeBase * precisionMoyenne * bonusRythmeActif;
+  const gain = pattern.gainDeBase * precisionMoyenne * bonusRythmeActif * RUNTIME_TUNING.activeMult;
   return { gain, precisionMoyenne, bonusRythmeActif, onBeatRatio };
 }

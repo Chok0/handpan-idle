@@ -1,12 +1,19 @@
 // Formules de coût + formatage des grands nombres. Pur, sans état, testé unitairement.
 import { COST_GROWTH } from '../data/balance-constants.js';
+import { RUNTIME_TUNING } from '../data/tuning-runtime.js';
 
 /**
  * coût(n) = base * growth^n, où n = nombre déjà possédé de cet objet précis.
  * Arrondi au ♫ supérieur pour ne jamais permettre un achat "gratuit" par troncature.
+ * `growth` par défaut : le taux général du jeu, éventuellement surchargé par le mode dev.
  */
-export function cost(base, n, growth = COST_GROWTH) {
+export function cost(base, n, growth = RUNTIME_TUNING.costGrowth ?? COST_GROWTH) {
   return Math.ceil(base * Math.pow(growth, n));
+}
+
+/** Hausse de prix par exemplaire, en % entier (15 pour 1.15) — pour les textes d'aide. */
+export function costGrowthPct() {
+  return Math.round(((RUNTIME_TUNING.costGrowth ?? COST_GROWTH) - 1) * 100);
 }
 
 /**

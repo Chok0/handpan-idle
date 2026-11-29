@@ -72,6 +72,13 @@ export const AUTOMATED_PHASES = [
     unitFiles: ['marketing.test.js'],
     e2eFiles: ['phase9-marketing.spec.js'],
   },
+  {
+    id: 'dev',
+    title: 'Outillage : mode dev (données de partie, réglages, rentabilité)',
+    doneSi: "Avec ?dev, la partie s'exporte en JSON/CSV et un réglage appliqué au redémarrage change les coûts ; sans ?dev, rien n'est visible.",
+    unitFiles: ['dev-tools.test.js'],
+    e2eFiles: ['dev-mode.spec.js'],
+  },
 ];
 
 export const MANUAL_PHASES = [
