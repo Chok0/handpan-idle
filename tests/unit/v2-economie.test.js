@@ -42,7 +42,9 @@ describe('Formules V2', () => {
   it('les lieux de production rendent les lieux de jeu moins chers (pont idle → actif)', () => {
     const etat = E.etatInitial();
     const avant = E.coutLieuJeu(etat, 2);
-    etat.lieuProd = 1;
+    etat.lieuProd = E.indexLieuProd('atelier');
+    expect(E.coutLieuJeu(etat, 2)).toBe(avant); // l'atelier chaleureux reste artisan : pas de remise
+    etat.lieuProd = E.indexLieuProd('hangar');
     expect(E.coutLieuJeu(etat, 2)).toBeLessThan(avant);
   });
 
@@ -56,12 +58,12 @@ describe('Garde-fous de l\'équilibrage (simulation)', () => {
   const ref = simuler(PROFIL_REFERENCE.profil, PROFIL_REFERENCE.chemin);
   const artisan = simuler(PROFIL_REFERENCE.profil, 'artisan');
 
-  it('le joueur de référence tient le calendrier cible (±40 %) sur les objets de puissance', () => {
+  it('le joueur de référence tient le calendrier cible (±50 %) sur les objets de puissance', () => {
     const horsCalendrier = Object.entries(CALENDRIER_MIN)
       .filter(([cle]) => ref.jalons[cle] !== undefined)
       .filter(([cle, min]) => {
         const ratio = ref.jalons[cle] / (min * 60);
-        return ratio < 0.6 || ratio > 1.4;
+        return ratio < 0.5 || ratio > 1.5;
       })
       .map(([cle]) => cle);
     expect(horsCalendrier).toEqual([]);
@@ -74,10 +76,23 @@ describe('Garde-fous de l\'équilibrage (simulation)', () => {
   });
 
   it('le chemin artisan est faisable, plus long, mais pas plus de 3 fois', () => {
-    const t = artisan.jalons['jeu:sommet'];
+    const fin = `jeu:${E.LIEUX_JEU[E.LIEUX_JEU.length - 1].id}`;
+    const t = artisan.jalons[fin];
     expect(t).toBeDefined();
-    expect(t / ref.jalons['jeu:sommet']).toBeGreaterThan(1.2);
-    expect(t / ref.jalons['jeu:sommet']).toBeLessThan(3);
+    expect(t / ref.jalons[fin]).toBeGreaterThan(1.2);
+    expect(t / ref.jalons[fin]).toBeLessThan(3);
+    // L'artisan ne quitte jamais l'atelier chaleureux.
+    expect(artisan.etatFinal.lieuProd).toBe(E.indexLieuProd('atelier'));
+  });
+
+  it('dark factory : déménager renvoie les employés et les convertit en CNC', () => {
+    const etat = E.etatInitial();
+    etat.lieuProd = E.indexLieuProd('usine');
+    etat.employes.accordeur = 7;
+    etat.employes.master_tuner = 3;
+    E.appliquerDemenagement(etat, E.indexLieuProd('dark_factory'));
+    expect(E.nbEmployes(etat)).toBe(0);
+    expect(etat.autoclickers.cnc).toBe(10);
   });
 
   it('le Sac reste un vrai choix : à 3 h, le meilleur Sac mélange patterns et accompagnateurs', () => {

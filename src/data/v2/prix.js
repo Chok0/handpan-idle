@@ -3,52 +3,61 @@
 // equilibre, chemin industriel). Pour changer un prix, changer la
 // date cible de l'objet dans le calendrier et relancer la calibration.
 export const PRIX = {
-  'jeu:marche': 520, // cible 8 min, obtenu 9 min
-  'jeu:terrasse': 8100, // cible 25 min, obtenu 25 min
-  'jeu:kiosque': 140000, // cible 1 h, obtenu 1 h 05
-  'jeu:festival': 5000000, // cible 2 h 20, obtenu 2 h 27
-  'jeu:foret': 280000000, // cible 5 h 30, obtenu 5 h 43
-  'jeu:sommet': 13000000000, // cible 12 h, obtenu 12 h 06
-  'prod:hangar': 10000, // cible 50 min, obtenu 1 h 08
-  'prod:usine': 1300000, // cible 2 h 30, obtenu 2 h 33
-  'prod:dark_factory': 94000000, // cible 6 h 40, obtenu 6 h 37
-  'equip:torches': 180, // cible 10 min, obtenu 10 min
-  'equip:four': 870, // cible 18 min, obtenu 20 min
-  'equip:presse_manuelle': 110000, // cible 1 h 10, obtenu 1 h 13
-  'equip:presse_hydraulique': 34000000, // cible 3 h 30, obtenu 3 h 33
-  'equip:cnc': 3300000000, // cible 10 h, obtenu 9 h 55
-  'gamme:amara': 290, // cible 6 min, obtenu 6 min
-  'gamme:celtic': 4200, // cible 20 min, obtenu 20 min
-  'gamme:pygmy': 66000, // cible 50 min, obtenu 46 min
-  'gamme:hijaz': 2400000, // cible 1 h 50, obtenu 1 h 57
-  'gamme:sabye': 47000000, // cible 4 h, obtenu 4 h 08
-  'gamme:integral': 720000000, // cible 7 h 30, obtenu 7 h 35
-  'gamme:annaziska': 5000000000, // cible 11 h 20, obtenu 11 h 35
-  'ton:E': 1400, // cible 14 min, obtenu 14 min
-  'ton:C': 47000, // cible 45 min, obtenu 52 min
-  'ton:F': 1600000, // cible 2 h, obtenu 2 h 08
-  'ton:C#': 93000000, // cible 5 h, obtenu 4 h 58
-  'ton:G': 1700000000, // cible 9 h 20, obtenu 10 h 22
-  'slot:3': 1100, // cible 12 min, obtenu 12 min
-  'slot:4': 170000, // cible 1 h 15, obtenu 1 h 19
-  'slot:5': 16000000, // cible 4 h, obtenu 4 h 18
-  'slot:6': 460000000, // cible 9 h, obtenu 7 h 59
-  'metronome': 110, // cible 3 min, obtenu 3 min
-  'acc:shaker': 55, // cible 2 min, obtenu 1 min
-  'acc:didgeridoo': 1000, // cible 16 min, obtenu 16 min
-  'acc:cajon': 82000, // cible 1 h 05, obtenu 1 h 08
-  'acc:contrebasse': 7800000, // cible 2 h 50, obtenu 2 h 54
-  'acc:shruti': 210000000, // cible 6 h 20, obtenu 6 h 23
-  'acc:violoncelle': 2100000000, // cible 10 h 40, obtenu 10 h 49
-  'pat:devotion': 21, // cible 30 s, obtenu 28 s
-  'pat:banana_groove': 160, // cible 5 min, contenu musical (~1 min 30 de revenus)
-  'pat:la_balance': 760, // cible 10 min, contenu musical (~1 min 30 de revenus)
-  'pat:niv1_d': 2700, // cible 22 min, contenu musical (~1 min 30 de revenus)
-  'pat:l_etoile': 33000, // cible 35 min, obtenu 33 min
-  'pat:niv2_b': 370000, // cible 1 h 30, obtenu 1 h 32
-  'pat:niv2_c': 1400000, // cible 3 h, contenu musical (~1 min 30 de revenus)
-  'pat:niv2_d': 4000000, // cible 4 h 30, contenu musical (~1 min 30 de revenus)
-  'pat:niv3_a': 35000000, // cible 5 h 20, obtenu 5 h 50
-  'pat:niv3_b': 400000000, // cible 8 h, obtenu 8 h 12
-  'pat:niv3_c': 400000000, // cible 11 h 40, contenu musical (~1 min 30 de revenus)
+  'jeu:metro': 260, // cible 5 min, obtenu 5 min
+  'jeu:terrain_vague': 1500, // cible 13 min, obtenu 14 min
+  'jeu:plage': 13000, // cible 28 min, obtenu 28 min
+  'jeu:rue_charmante': 55000, // cible 50 min, obtenu 49 min
+  'jeu:parc_fleuri': 300000, // cible 1 h 25, obtenu 1 h 25
+  'jeu:monument': 4000000, // cible 2 h 15, obtenu 1 h 59
+  'jeu:foret': 19000000, // cible 3 h 30, obtenu 3 h 43
+  'jeu:montagne': 220000000, // cible 5 h 20, obtenu 5 h 11
+  'jeu:lac_aurore': 1600000000, // cible 8 h, obtenu 8 h 48
+  'jeu:paradis': 12000000000, // cible 12 h, obtenu 12 h 23
+  'prod:atelier': 130, // cible 15 min, obtenu 8 min
+  'prod:hangar': 2900, // cible 55 min, obtenu 49 min
+  'prod:usine': 1200000, // cible 2 h 40, obtenu 2 h 45
+  'prod:dark_factory': 140000000, // cible 6 h 40, obtenu 6 h 34
+  'equip:torches': 110, // cible 8 min, obtenu 7 min
+  'equip:four': 3000, // cible 25 min, obtenu 21 min
+  'equip:presse_manuelle': 80000, // cible 1 h 15, obtenu 1 h 02
+  'equip:presse_hydraulique': 16000000, // cible 3 h 30, obtenu 3 h 24
+  'equip:nitruration': 740000000, // cible 8 h 40, obtenu 7 h 55
+  'gamme:amara': 190, // cible 6 min, obtenu 6 min
+  'gamme:pygmy': 2600, // cible 18 min, obtenu 18 min
+  'gamme:sabye': 19000, // cible 40 min, obtenu 37 min
+  'gamme:la_sirena': 190000, // cible 1 h 15, obtenu 1 h 15
+  'gamme:hijaz': 3500000, // cible 2 h 10, obtenu 2 h 21
+  'gamme:equinox': 17000000, // cible 3 h 40, obtenu 3 h 38
+  'gamme:integral': 190000000, // cible 5 h 40, obtenu 5 h 53
+  'gamme:akebono': 710000000, // cible 8 h 20, obtenu 8 h 27
+  'gamme:low_pygmy': 4300000000, // cible 11 h 30, obtenu 11 h 48
+  'ton:E': 710, // cible 12 min, obtenu 11 min
+  'ton:F': 9500, // cible 35 min, obtenu 32 min
+  'ton:C': 220000, // cible 1 h 30, obtenu 1 h 31
+  'ton:G': 4600000, // cible 3 h, obtenu 3 h 03
+  'ton:C#': 97000000, // cible 5 h, obtenu 4 h 40
+  'ton:A': 360000000, // cible 7 h 30, obtenu 7 h 05
+  'ton:F#': 2300000000, // cible 10 h 40, obtenu 11 h 05
+  'slot:3': 770, // cible 12 min, obtenu 15 min
+  'slot:4': 88000, // cible 1 h 10, obtenu 1 h 27
+  'slot:5': 8300000, // cible 3 h 50, obtenu 3 h 47
+  'slot:6': 290000000, // cible 8 h 40, obtenu 8 h 59
+  'metronome': 91, // cible 3 min, obtenu 3 min
+  'acc:shaker': 59, // cible 2 min, obtenu 1 min
+  'acc:didgeridoo': 780, // cible 16 min, obtenu 16 min
+  'acc:tanpura': 89000, // cible 1 h 05, obtenu 1 h 21
+  'acc:drone_violoncelle': 4600000, // cible 2 h 50, obtenu 2 h 40
+  'acc:dark_synth': 190000000, // cible 6 h 20, obtenu 6 h 17
+  'acc:shruti': 4200000000, // cible 10 h 40, obtenu 10 h 22
+  'pat:devotion': 22, // cible 30 s, obtenu 29 s
+  'pat:banana_groove': 120, // cible 5 min, contenu musical (~1 min 30 de revenus)
+  'pat:la_balance': 480, // cible 10 min, contenu musical (~1 min 30 de revenus)
+  'pat:escalier': 2400, // cible 22 min, contenu musical (~1 min 30 de revenus)
+  'pat:l_etoile': 14000, // cible 35 min, obtenu 40 min
+  'pat:vague': 86000, // cible 1 h 30, obtenu 1 h 28
+  'pat:galop': 990000, // cible 3 h, contenu musical (~1 min 30 de revenus)
+  'pat:pont': 5000000, // cible 4 h 30, contenu musical (~1 min 30 de revenus)
+  'pat:spirale': 40000000, // cible 5 h 20, obtenu 5 h 19
+  'pat:tisserand': 220000000, // cible 8 h, obtenu 8 h 53
+  'pat:orage': 1200000000, // cible 11 h 40, obtenu 10 h 38
 };

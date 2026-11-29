@@ -19,6 +19,7 @@
 // Usage : node tests/simulation/v2/simuler.mjs [--rapport chemin.md] [--json]
 import { writeFileSync } from 'node:fs';
 import * as E from '../../../src/data/v2/economie.js';
+import { listerOffres } from '../../../src/v2/engine/offres.js';
 
 export const PROFILS = {
   actif: {
@@ -57,69 +58,30 @@ function cloner(etat) {
   return structuredClone(etat);
 }
 
+/** Achats possibles : le MÊME catalogue que le jeu (src/v2/engine/offres.js), filtré par chemin. */
 function candidats(etat, chemin) {
-  const c = [];
-  const suivant = (liste, possedes) => liste.find((x) => !possedes.includes(x.id));
+  return listerOffres(etat)
+    .filter((o) => o.statut === 'dispo')
+    .filter((o) => chemin === 'industriel' || o.famille !== 'déménagement' || o.artisan);
+}
 
-  if (etat.lieuJeu + 1 < E.LIEUX_JEU.length) {
-    const i = etat.lieuJeu + 1;
-    c.push({ key: `jeu:${E.LIEUX_JEU[i].id}`, nom: E.LIEUX_JEU[i].nom, famille: 'lieu de jeu', cout: E.coutLieuJeu(etat, i), appliquer: (s) => { s.lieuJeu = i; } });
-  }
-  if (chemin === 'industriel' && etat.lieuProd + 1 < E.LIEUX_PROD.length) {
-    const i = etat.lieuProd + 1;
-    c.push({ key: `prod:${E.LIEUX_PROD[i].id}`, nom: E.LIEUX_PROD[i].nom, famille: 'déménagement', cout: E.LIEUX_PROD[i].cout, appliquer: (s) => { s.lieuProd = i; } });
-  }
-  for (const a of E.AUTOCLICKERS) {
-    if (!E.lieuProdAtteint(etat, a.lieu) || etat.autoclickers[a.id] >= E.etablisMax(etat, a.id)) continue;
-    c.push({ key: `auto:${a.id}`, nom: a.nom, famille: 'autoclicker', repetable: true, cout: E.coutExemplaire(a.coutBase, etat.autoclickers[a.id]), appliquer: (s) => { s.autoclickers[a.id] += 1; } });
-  }
-  if (E.nbEmployes(etat) < E.LIEUX_PROD[etat.lieuProd].plafond) {
-    for (const e of E.EMPLOYES) {
-      if (!E.lieuProdAtteint(etat, e.lieu)) continue;
-      c.push({ key: `emp:${e.id}`, nom: e.nom, famille: 'employé', repetable: true, cout: E.coutExemplaire(e.coutBase, etat.employes[e.id]), appliquer: (s) => { s.employes[e.id] += 1; } });
-    }
-  }
-  E.EMPLOYES.forEach((e, i) => {
-    if (i === 0 || !E.lieuProdAtteint(etat, e.lieu)) return;
-    const source = E.EMPLOYES[i - 1].id;
-    if (etat.employes[source] < 1) return;
-    c.push({ key: `promo:${e.id}`, nom: `Promotion ${e.nom}`, famille: 'employé', repetable: true, cout: Math.ceil(E.PROMOTION * E.coutExemplaire(e.coutBase, etat.employes[e.id])), appliquer: (s) => { s.employes[source] -= 1; s.employes[e.id] += 1; } });
-  });
-  for (const q of E.EQUIPEMENTS) {
-    if (!E.lieuProdAtteint(etat, q.lieu) || etat.equipements.includes(q.id)) continue;
-    c.push({ key: `equip:${q.id}`, nom: q.nom, famille: 'équipement', cout: q.cout, appliquer: (s) => { s.equipements.push(q.id); } });
-  }
-  const g = suivant(E.GAMMES, etat.gammes);
-  if (g) c.push({ key: `gamme:${g.id}`, nom: `Gamme ${g.nom}`, famille: 'gamme', cout: g.cout, appliquer: (s) => { s.gammes.push(g.id); } });
-  const t = suivant(E.TONALITES, etat.tonalites);
-  if (t) c.push({ key: `ton:${t.id}`, nom: `Tonalité ${t.nom}`, famille: 'tonalité', cout: t.cout, appliquer: (s) => { s.tonalites.push(t.id); } });
-  const slot = etat.emplacements - E.EMPLACEMENTS_DEPART;
-  if (slot < E.EMPLACEMENTS.length) {
-    c.push({ key: `slot:${etat.emplacements + 1}`, nom: `${etat.emplacements + 1}e emplacement du Sac`, famille: 'emplacement', cout: E.EMPLACEMENTS[slot], appliquer: (s) => { s.emplacements += 1; } });
-  }
-  for (const a of E.ACCOMPAGNATEURS) {
-    if (etat.accompagnateurs.includes(a.id)) continue;
-    c.push({ key: `acc:${a.id}`, nom: a.nom, famille: 'accompagnateur', cout: a.cout, appliquer: (s) => { s.accompagnateurs.push(a.id); } });
-  }
-  if (!etat.metronome) c.push({ key: 'metronome', nom: 'Métronome', famille: 'métronome', cout: E.METRONOME.cout, appliquer: (s) => { s.metronome = true; } });
-  for (const p of E.PATTERNS) {
-    if (etat.patterns.includes(p.id)) continue;
-    c.push({ key: `pat:${p.id}`, nom: `Pattern « ${p.nom} »`, famille: `pattern niv. ${p.niveau}`, cout: p.cout, appliquer: (s) => { s.patterns.push(p.id); } });
-  }
-  return c;
+/** Lieux de production autorisés sur ce chemin (artisan : jamais au-delà de l'atelier). */
+function lieuxDuChemin(chemin) {
+  return E.LIEUX_PROD.filter((l) => chemin === 'industriel' || l.artisan).map((l) => l.id);
 }
 
 /**
  * Contenu « fini » : tous les objets uniques du chemin sont achetés (lieux, gammes, tonalités,
- * équipements, emplacements, Music Shop). Les patterns n'en font pas partie : au-delà de ceux
+ * équipements, emplacements, orchestre). Les patterns n'en font pas partie : au-delà de ceux
  * qui tiennent dans le Sac, ce sont des contenus musicaux que le bot n'achète pas pour la
  * puissance.
  */
 function contenuTermine(etat, chemin) {
-  const equipementsDuChemin = E.EQUIPEMENTS.filter((q) => chemin === 'industriel' || q.lieu === 'atelier');
+  const lieux = lieuxDuChemin(chemin);
+  const equipementsDuChemin = E.EQUIPEMENTS.filter((q) => lieux.includes(q.lieu));
   return (
     etat.lieuJeu === E.LIEUX_JEU.length - 1 &&
-    (chemin === 'artisan' || etat.lieuProd === E.LIEUX_PROD.length - 1) &&
+    etat.lieuProd === E.indexLieuProd(lieux[lieux.length - 1]) &&
     equipementsDuChemin.every((q) => etat.equipements.includes(q.id)) &&
     etat.gammes.length === E.GAMMES.length &&
     etat.tonalites.length === E.TONALITES.length &&
@@ -213,6 +175,8 @@ export function simuler(profilId, chemin, { calendrier = false } = {}) {
       c.appliquer(sim);
       sim.sac = E.meilleurSac(sim, joueur);
       const delta = E.revenuMoyen(sim, joueur) - revenu;
+      c.key = c.cle;
+      c.cout = c.prix;
       // Un déménagement ou un lieu vaut aussi par ce qu'il ouvre : on le crédite d'un
       // horizon de retour plus long plutôt que de l'ignorer quand son Δ immédiat est faible.
       if (delta <= 0) continue;
@@ -333,7 +297,6 @@ function rapport(resultats) {
   const lignes = [
     ...E.LIEUX_JEU.slice(1).map((l) => [`Lieu de jeu : ${l.nom}`, `jeu:${l.id}`]),
     ...E.LIEUX_PROD.slice(1).map((l) => [`Déménagement : ${l.nom}`, `prod:${l.id}`]),
-    ['CNC à handpan', 'equip:cnc'],
     ...E.GAMMES.slice(1).map((g) => [`Gamme ${g.nom}`, `gamme:${g.id}`]),
     ...E.TONALITES.slice(1).map((g) => [`Tonalité ${g.nom}`, `ton:${g.id}`]),
   ];
@@ -390,7 +353,6 @@ function rapport(resultats) {
   for (const [label, key] of [
     ...E.LIEUX_JEU.slice(1).map((l) => [l.nom, `jeu:${l.id}`]),
     ...E.LIEUX_PROD.slice(1).map((l) => [`Déménagement : ${l.nom}`, `prod:${l.id}`]),
-    ['CNC à handpan', 'equip:cnc'],
   ]) {
     L.push(`| ${label} | ${calRes.map((r) => jours(r.jalons[key])).join(' | ')} |`);
   }
@@ -401,7 +363,8 @@ function rapport(resultats) {
   const ea = get('equilibre', 'artisan');
   if (eq && ea) {
     L.push('## Chemin artisan', '');
-    L.push(`Pour un joueur équilibré, atteindre le sommet sans usine prend **${duree(ea.jalons['jeu:sommet'])}** contre **${duree(eq.jalons['jeu:sommet'])}** en industriel (×${(ea.jalons['jeu:sommet'] / eq.jalons['jeu:sommet']).toFixed(1)}).`, '');
+    const fin = `jeu:${E.LIEUX_JEU[E.LIEUX_JEU.length - 1].id}`;
+    L.push(`Pour un joueur équilibré, atteindre le dernier lieu de jeu sans usine prend **${duree(ea.jalons[fin])}** contre **${duree(eq.jalons[fin])}** en industriel (×${(ea.jalons[fin] / eq.jalons[fin]).toFixed(1)}).`, '');
   }
   return L.join('\n');
 }
