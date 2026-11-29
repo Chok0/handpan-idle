@@ -10,6 +10,17 @@ votre checkout) — ce README documente le **projet tel que construit**, pas le 
 **Refonte V2 en cours** : `SPEC_V2.md` décrit la nouvelle organisation du jeu (croquis de
 référence dans `docs/croquis/`). Elle prime sur le GDD pour les sujets qu'elle couvre.
 
+## Jouer à la V2
+
+La V2 (spec : `SPEC_V2.md`) se joue sous **`/v2/`** : `http://127.0.0.1:8080/v2/` en local,
+`<site>/v2/` une fois déployée. La V1 reste à la racine jusqu'à la bascule. Le mode dev
+fonctionne aussi en V2 : `/v2/?dev`.
+
+- Code : `src/v2/` (moteur `engine/`, interface `ui/`, audio `audio/`, mode dev `dev/`),
+  page `v2/index.html`, styles `css/v2/jeu.css`.
+- Données : `src/data/v2/` (économie, calendrier, prix calibrés, récits).
+- Graphismes à produire : `docs/DIRECTION_ARTISTIQUE.md`.
+
 ## Mode dev (équilibrage)
 
 Ajouter `?dev` à l'adresse du jeu (`http://127.0.0.1:8080/?dev`, ou l'URL publique) fait

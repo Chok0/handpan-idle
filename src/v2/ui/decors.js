@@ -4,7 +4,10 @@
 //
 // Structure d'un décor, identique à celle attendue des vrais calques (DIRECTION_ARTISTIQUE.md) :
 //   ciel → fond (silhouettes) → sol → effets animés (CSS) → particules (canvas).
-// Pour remplacer un placeholder : fournir des calques PNG/WebP et remplir `calques`.
+// Pour remplacer un placeholder : déposer les calques dans ressources/v2/decors/<lieu>/ et
+// déclarer `calques: ['ciel', 'fond', 'milieu', 'sol']` (du plus lointain au plus proche) ;
+// retirer alors `ciel`, `fond` et `sol` du lieu. Chaque calque dérive lentement selon sa
+// profondeur (parallaxe).
 
 const FONDS = {
   palissade: `<path d="M0 210 L0 150 L40 150 L40 120 L60 120 L60 150 L120 150 L120 95 L150 95 L150 150 L400 150 L400 210Z" fill="var(--d-fond)"/>
@@ -68,6 +71,7 @@ export function monterDecor(hote, lieuId, { mouvementReduit = false } = {}) {
   hote.innerHTML = `
     <div class="decor__ciel" style="background:${ciel}"></div>
     ${d.image ? `<div class="decor__image" style="background-image:url('${d.image}')"></div>` : ''}
+    ${(d.calques || []).map((c, i) => `<div class="decor__calque" style="--prof:${i};background-image:url('../ressources/v2/decors/${lieuId}/${c}.webp')"></div>`).join('')}
     ${d.fond ? `<svg class="decor__fond" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${CARREAUX}${FONDS[d.fond]}</svg>` : ''}
     ${d.sol ? `<div class="decor__sol" style="background:${sol}"></div>` : ''}
     ${(d.effets || []).map((e) => `<div class="decor__effet decor__effet--${e}"></div>`).join('')}

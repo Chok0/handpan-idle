@@ -220,6 +220,8 @@ function toast(html, { classe = '', ms = 4200 } = {}) {
   const t = document.createElement('div');
   t.className = `toast ${classe}`;
   t.innerHTML = html;
+  t.title = 'Toucher pour fermer';
+  t.addEventListener('click', () => t.remove());
   $('toasts').prepend(t);
   setTimeout(() => t.classList.add('is-parti'), ms);
   setTimeout(() => t.remove(), ms + 400);
@@ -233,8 +235,8 @@ function annoncerMorceau(m) {
 
 function traiterEvenements() {
   for (const ev of moteur.lireEvenements()) {
-    if (ev.type === 'lieu-jeu') toast(`<strong>${esc(ev.nom)}</strong><br>${esc(ev.texte)}`, { classe: 'toast--lieu', ms: 7000 });
-    if (ev.type === 'lieu-prod') toast(`<strong>${esc(ev.nom)}</strong><br>${esc(ev.texte)}`, { classe: 'toast--prod', ms: 7000 });
+    if (ev.type === 'lieu-jeu') toast(`<strong>${esc(ev.nom)}</strong><br>${esc(ev.texte)}`, { classe: 'toast--lieu', ms: 5000 });
+    if (ev.type === 'lieu-prod') toast(`<strong>${esc(ev.nom)}</strong><br>${esc(ev.texte)}`, { classe: 'toast--prod', ms: 5000 });
     if (ev.type === 'succes') toast(`<strong>Succès : ${esc(SUCCES[ev.id]?.nom ?? ev.id)}</strong><br>${esc(SUCCES[ev.id]?.texte ?? '')}`, { classe: 'toast--succes', ms: 6000 });
   }
 }

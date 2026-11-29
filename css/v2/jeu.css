@@ -91,6 +91,11 @@ button { font: inherit; color: inherit; }
 .decor { position: absolute; inset: 0; overflow: hidden; }
 .decor > * { position: absolute; inset: 0; }
 .decor__image { background-size: cover; background-position: center bottom; }
+.decor__calque {
+  background-size: cover; background-position: center bottom; inset: -2% -4%;
+  animation: calque-derive calc(16s + var(--prof) * 5s) ease-in-out infinite alternate;
+}
+@keyframes calque-derive { to { transform: translateX(calc(var(--prof) * -7px)) translateY(calc(var(--prof) * 2px)); } }
 .decor__fond { top: auto; height: 62%; bottom: 30%; width: 100%; }
 .decor__sol { top: 70%; }
 .decor__particules { width: 100%; height: 100%; pointer-events: none; }
@@ -223,7 +228,8 @@ button { font: inherit; color: inherit; }
 .macro.is-recharge { opacity: 0.7; }
 
 /* --- Toasts et modale -------------------------------------------------------------------- */
-.toasts { position: fixed; top: calc(var(--haut) + 6px); left: 50%; transform: translateX(-50%); z-index: 50; width: min(92vw, 420px); display: grid; gap: 6px; pointer-events: none; }
+.toasts { position: fixed; top: calc(var(--haut) + 54px); left: 50%; transform: translateX(-50%); z-index: 50; width: min(86vw, 400px); display: grid; gap: 6px; pointer-events: none; }
+.toast { pointer-events: auto; cursor: pointer; }
 .toast {
   padding: 0.6rem 0.8rem; border-radius: 10px; background: rgba(28, 21, 14, 0.94); border: 1px solid var(--bord);
   font-size: 0.85rem; line-height: 1.35; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); transition: opacity 0.4s, transform 0.4s;

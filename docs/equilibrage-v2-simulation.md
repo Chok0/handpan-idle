@@ -118,6 +118,89 @@ Hors-ligne crédité au taux du lieu de production (Petit atelier bric-à-brac 1
 | Temps de jeu en ligne total | 2 h 45 | 7 h 11 | 1 h 49 | 13 h 25 |
 | Part des ♫ gagnée en jouant | 34 % | 100 % | 6 % | 99 % |
 
+## Les chiffres du jeu (générés depuis src/data/v2)
+
+| Lieu de jeu | Prix | Audience | Demande |
+|---|---:|---:|---:|
+| Rue miteuse | 0 | ×1 | ×1 |
+| Station de métro | 260 | ×1.75 | ×1.09 |
+| Terrain vague | 1 500 | ×1.75 | ×1.09 |
+| Plage ensoleillée | 13 000 | ×1.75 | ×1.09 |
+| Rue charmante | 55 000 | ×1.75 | ×1.09 |
+| Parc fleuri | 300 000 | ×1.75 | ×1.09 |
+| Monument parisien | 4 M | ×1.75 | ×1.09 |
+| Forêt ancestrale | 19 M | ×1.75 | ×1.09 |
+| Montagne majestueuse | 220 M | ×1.75 | ×1.09 |
+| Nuit étoilée au bord du lac | 1,6 Md | ×1.75 | ×1.09 |
+| Paradis | 12 Md | ×1.75 | ×1.09 |
+
+| Lieu de production | Prix | × prod. | Employés max | Établis | Hors-ligne | × prix lieux de jeu |
+|---|---:|---:|---:|---|---:|---:|
+| Petit atelier bric-à-brac | 0 | ×1 | 2 | 5 marteau | 10 % | ×1 |
+| Atelier chaleureux | 130 | ×1.2 | 6 | 10 marteau | 10 % | ×1 |
+| Hangar préfabriqué | 2 900 | ×1.3 | 15 | 15 marteau, 10 marteau pneumatique | 20 % | ×0.75 |
+| Usine multi-étages | 1,2 M | ×1.5 | 30 | 20 marteau, 25 marteau pneumatique | 35 % | ×0.75 |
+| Dark factory (renvoie les employés → CNC) | 140 M | ×1.75 | 0 | 25 marteau, 50 marteau pneumatique, 60 cnc | 60 % | ×0.75 |
+
+| Atelier (exemplaires) | Prix de base | Effet |
+|---|---:|---|
+| Marteau | 40 | 0.1 frappe/s |
+| Marteau pneumatique | 25 000 | 0.6 frappe/s |
+| CNC à handpan | 50 M | 5 frappe/s |
+| Apprenti | 150 | +8 % |
+| Compagnon | 5 000 | +15 % |
+| Accordeur | 300 000 | +25 % |
+| Master tuner | 5 M | +40 % |
+
+| Équipement | Prix | Effet |
+|---|---:|---:|
+| Torches | 110 | ×1.25 |
+| Four | 3 000 | ×1.4 |
+| Presse manuelle | 80 000 | ×1.6 |
+| Presse hydraulique | 16 M | ×1.8 |
+| Four de nitruration automatique* | 740 M | ×2 |
+
+| Gamme (×1.45 chacune) | Prix | | Tonalité (×1.2 chacune) | Prix |
+|---|---:|---|---|---:|
+| Kurd | 0 | | Ré (D) | 0 |
+| Amara | 190 | | Mi (E) | 710 |
+| Pygmy | 2 600 | | Fa (F) | 9 500 |
+| Sabye | 19 000 | | Do (C) | 220 000 |
+| La Sirena | 190 000 | | Sol (G) | 4,6 M |
+| Hijaz | 3,5 M | | Do♯ (C#) | 97 M |
+| Equinox | 17 M | | La (A) | 360 M |
+| Integral | 190 M | | Fa♯ (F#) | 2,3 Md |
+| Akebono | 710 M | |  |  |
+| Low Pygmy | 4,3 Md | |  |  |
+
+| Sac et Music Shop | Prix | Effet |
+|---|---:|---|
+| 3e emplacement | 770 | |
+| 4e emplacement | 88 000 | |
+| 5e emplacement | 8,3 M | |
+| 6e emplacement | 290 M | |
+| Métronome | 91 | ×2 en rythme |
+| Shaker* | 59 | +40 % |
+| Didgeridoo | 780 | +60 % |
+| Tanpura | 89 000 | +120 % |
+| Drone de violoncelle | 4,6 M | +250 % |
+| Synthé dark drone | 190 M | +500 % |
+| Shruti box | 4,2 Md | +1000 % |
+
+| Pattern | Tablature | Niveau | Prix |
+|---|---|---:|---:|
+| Dévotion | D-D-D-D | 1 | 22 |
+| Banana Groove | D-1-D-2 | 1 | 120 |
+| La Balance | D-4-D-5 | 1 | 480 |
+| L'Escalier* | 1-2-3-4 | 1 | 2 400 |
+| L'Étoile | D-1-D-3-D-6-3-1 | 2 | 14 000 |
+| La Vague* | 1-3-5-7-8-6-4-2 | 2 | 86 000 |
+| Le Galop* | D-2-D-2-D-4-D-4 | 2 | 990 000 |
+| Le Pont* | 2-4-6-8-9-7-5-3 | 2 | 5 M |
+| La Spirale* | 1-2-3-4-5-6-7-8-9-8-7-6-5-4-3-2 | 3 | 40 M |
+| Le Tisserand* | D-1-2-D-3-4-D-5-6-D-7-8-D-9-D-D | 3 | 220 M |
+| L'Orage* | D-8-D-7-D-6-D-5-D-4-D-3-D-2-D-1 | 3 | 1,2 Md |
+
 ## Chemin artisan
 
 Pour un joueur équilibré, atteindre le dernier lieu de jeu sans usine prend **23 h 43** contre **12 h 23** en industriel (×1.9).

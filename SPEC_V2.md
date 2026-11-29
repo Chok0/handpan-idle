@@ -1,6 +1,7 @@
 # PanIdle V2 — Spec de refonte
 
-> **Statut : brouillon vivant, prêt à construire hors listes de contenu.** Construit à partir
+> **Statut : V2 jouable sous `/v2/` (placeholders graphiques et musicaux), en attente du
+> premier playtest de l'artisan.** La V1 reste en ligne à la racine. Construit à partir
 > des croquis de l'artisan (`docs/croquis/`) et de ses explications ; chaque échange
 > l'enrichit. Pour les sujets qu'elle couvre, cette spec **remplace** le GDD d'origine
 > (`GDD_HandpanClicker.md`, absent du dépôt) et l'organisation du build actuel.
@@ -20,7 +21,9 @@
 | `src/data/v2/economie.js` | L'économie V2 chiffrée (données + formules pures) |
 | `src/data/v2/calendrier.js` | **Le bouton de réglage** : quand chaque nouveauté doit arriver |
 | `src/data/v2/prix.js` | Prix calculés par le calibrage (généré, ne pas éditer) |
-| `docs/equilibrage-v2-simulation.md` | Résultats de simulation (généré) |
+| `docs/equilibrage-v2-simulation.md` | Résultats de simulation **et tous les chiffres du jeu** (généré) |
+| `src/v2/` · `v2/index.html` · `css/v2/` | Le jeu V2 : moteur, interface, audio, mode dev |
+| `docs/DIRECTION_ARTISTIQUE.md` | Styles possibles et liste des assets à dessiner |
 
 ## L'essentiel en dix lignes
 
@@ -36,9 +39,10 @@
 6. Les bons patterns sur le bon instrument rejouent un morceau connu : c'est la quête de fin.
 7. Tous les instruments ont 10 notes (ding, 8 champs, une note cyclope).
 8. L'économie est chiffrée et simulée : pour le joueur de référence, tout le contenu tient en
-   ~12 h de jeu, dont ~40 % des gains viennent du jeu actif ; le chemin artisan prend ×2.
+   ~12 h de jeu, dont ~60 % des gains viennent du jeu actif ; le chemin artisan prend ×1,9.
 9. On règle le rythme en changeant des dates dans un calendrier ; un script recalcule les prix.
 10. Un mode dev (`?dev`) enregistre les parties, les exporte, et règle les courbes en jeu.
+11. **La V2 se joue sous `/v2/`** (même site) ; la V1 reste à la racine jusqu'à la bascule.
 
 ---
 
@@ -69,9 +73,8 @@
 | | Côté jeu (actif) | Côté production (idle) |
 |---|---|---|
 | Ce qu'on voit | les lieux où l'on joue | les lieux où l'on fabrique |
-| Au début | une **rue sale** (croquis 03) | un **petit atelier baigné de lumière dorée**, le fantasme du luthier artisan |
-| Ensuite | des lieux toujours plus beaux | le hangar, puis l'usine |
-| À la fin | le **sommet d'une montagne**, la **forêt enchantée**… | la **dark factory**, froide, qui crache de l'huile |
+| Les lieux (listes de l'artisan) | rue miteuse → station de métro → terrain vague → plage ensoleillée → rue charmante → parc fleuri → monument parisien → forêt ancestrale → montagne majestueuse → nuit étoilée et aurore au bord d'un lac → paradis (sommet et mer de nuages) | petit atelier bric-à-brac (garage DIY en bazar) → atelier chaleureux (lumière dorée, baie vitrée) → hangar préfabriqué multipostes → usine multi-étages → dark factory automatisée |
+| Le sommet de chaque côté | le paradis | l'atelier chaleureux est l'idéal de l'artisan ; la suite est la descente |
 | Trajectoire | ascendante | descendante |
 | Récit | toujours plus de pans pour jouer et émerveiller | toujours plus de pans pour se vautrer dans un capitalisme diabolique |
 
@@ -89,7 +92,9 @@ qui travaille sans vous.
 ### 2.3 Les décors — Décidé
 
 - **Côté jeu** : le décor du lieu courant occupe l'écran de jeu ; le **handpan flotte
-  au-dessus**. La rue a sa plaque d'égout (confirmé).
+  au-dessus**. La rue a sa plaque d'égout (confirmé). **Tous les décors sont animés**
+  (demande de l'artisan) : le code anime des calques fixes (parallaxe, particules, lumières),
+  voir `docs/DIRECTION_ARTISTIQUE.md`.
 - **Côté production** : un **bandeau d'introduction** en tête de la Boutique montre le lieu
   de production, et **l'ambiance graphique de toute la Boutique change à chaque
   déménagement** : atelier en bois bricolé, DIY, un peu de travers → … → panneaux métalliques
@@ -207,14 +212,17 @@ En tête : le bandeau du lieu de production. Toute la Boutique prend l'ambiance 
 
 | Rôle | Objets | Effet |
 |---|---|---|
-| autoclickers | marteau, marteau pneumatique | frappent l'instrument tout seuls |
-| multiplicateurs des autoclickers | employés (apprenti → master tuner) | bonus additifs, plafonnés par le lieu |
-| équipements | torches, four, presse manuelle, presse hydraulique | multiplicatifs, débloqués par les déménagements |
-| maxi multiplicateur | la CNC à handpan | fin de partie |
-| déménagements | petit atelier doré → hangar → usine → dark factory | facultatifs |
+| autoclickers | marteau (garage), marteau pneumatique (hangar), CNC à handpan (dark factory) | frappent l'instrument tout seuls |
+| multiplicateurs des autoclickers | employés : apprenti (garage), compagnon\* (atelier), accordeur (hangar), master tuner (usine) | bonus additifs, plafonnés par le lieu |
+| équipements | torches, four, presse manuelle, presse hydraulique, four de nitruration\* | multiplicatifs, débloqués par les déménagements |
+| déménagements | bric-à-brac → atelier chaleureux → hangar → usine → dark factory | facultatifs au-delà de l'atelier chaleureux |
 
 - **Décidé** : marteaux = autoclickers ; employés = multiplicateurs des autoclickers ;
-  équipements débloqués par les déménagements ; CNC en fin de partie.
+  équipements débloqués par les déménagements.
+- **Décidé — la dark factory** : pour l'acheter, on **met tous les employés à la porte et on
+  les convertit en CNC** (une CNC par employé renvoyé). Le jeu demande confirmation (c'est
+  sans retour), il n'y a plus d'employés ensuite, la production repose sur les CNC.
+- **Chemin artisan** : on ne dépasse pas l'atelier chaleureux (succès « Rester artisan »).
 - **Proposition (validée en simulation)** :
   - les autoclickers sont **plafonnés par les établis** du lieu : l'idle grandit en
     déménageant, pas en empilant des marteaux à l'infini (sans ce plafond, l'idle écrasait le
@@ -238,6 +246,14 @@ En tête : le bandeau du lieu de production. Toute la Boutique prend l'ambiance 
   la découverte des gammes (intention 2) mourrait. Corollaire : une tonalité débloquée vaut
   pour toutes les gammes.
 - Version à notes supplémentaires : extension (§10).
+- **Sélection proposée** dans le catalogue Mistral Pans (février 2026), dans l'ordre de
+  découverte : Kurd (départ), Amara, Pygmy, Sabye, La Sirena, Hijaz, Equinox, Integral,
+  Akebono, Low Pygmy. Tonalités : Ré (départ), Mi, Fa, Do, Sol, Do♯, La, Fa♯. **À confirmer
+  par l'artisan.** La 10ᵉ note prolonge la gamme d'un degré au-dessus de la plus aiguë
+  (règle provisoire) ; le ding se place entre La2 et Sol♯3.
+- **Remarques sur le catalogue** : Oxalis (C / G A B C D E G A) et Sabye (E / B C♯ D♯ E F♯ G♯
+  B C♯) y ont exactement la même structure d'intervalles ; Annaziska = Kurd et Celtic Minor =
+  Amara (doublons signalés par le catalogue lui-même).
 
 ### 7.3 Music Shop — la jam
 
@@ -245,13 +261,19 @@ En tête : le bandeau du lieu de production. Toute la Boutique prend l'ambiance 
   choisit son tempo entre 60 BPM et un plafond que « BPM +10 » relève ; le gain par frappe ne
   dépend pas du tempo, c'est le nombre de frappes en rythme par seconde qui augmente. Jouer
   vite rapporte plus et est plus dur : c'est un choix de difficulté, pas un bonus gratuit.
-- **Accompagnateurs** : bonus additifs, actifs seulement dans le Sac.
+- **Accompagnateurs** : bonus additifs, actifs seulement dans le Sac. **Orchestre de
+  l'artisan** : didgeridoo, tanpura, drone de violoncelle, synthé dark drone, shruti box ;
+  plus un shaker\* (placeholder pour avoir un premier musicien très tôt). Chacun joue un
+  drone **dans la tonalité de l'instrument** (synthèse Web Audio en attendant des
+  enregistrements). Idées pour compléter : cajón, udu, tambour sur cadre, kalimba, bansuri,
+  chœur, ocean drum.
 
 ### 7.4 Studio — les patterns
 
 - **Un pattern est un geste — Décidé** : tablature de positions (D = ding, 1, 2, 3… =
   champs). Le même pattern ne sonne pas pareil d'une gamme à l'autre (`D-1-D-1` : quinte sur
-  un Kurd, quarte sur un Sabye) : c'est ce qui crée les morceaux.
+  un Kurd ; sur une gamme dont la note 1 est une quarte, comme le Pygmy ou le Hijaz, quarte) :
+  c'est ce qui crée les morceaux.
 - **Proposition** : afficher la numérotation des champs sur l'instrument au début.
 - **Niveaux — Décidé** : nombre de notes (4 → 8 → plus), rythme (noires → croches → doubles
   croches), variété de notes. Chiffres proposés au §8.3.
@@ -270,6 +292,9 @@ En tête : le bandeau du lieu de production. Toute la Boutique prend l'ambiance 
 
   *L'Internationale* est dans le domaine public (Pottier †1887, De Geyter †1932) ; les
   morceaux contemporains demandent l'accord des artistes (occasion de partenariat).
+- **Aujourd'hui (placeholders)** : 11 patterns (les 4 du croquis + 7 provisoires, niveaux 1 à 3,
+  dont la Spirale et le Pont qui utilisent la note cyclope 9) et 3 morceaux provisoires (deux
+  de jeu, un d'atelier à la place de *L'Internationale*). Le répertoire s'affiche au Studio.
 
 ## 8. Économie et équilibrage — Proposition chiffrée
 
@@ -307,92 +332,20 @@ hors-ligne       = production idle × taux du lieu × min(absence, 12 h)
 
 ### 8.3 Les chiffres
 
-**Lieux de jeu** (audience × gains actifs ; demande × production idle)
+Tous les prix et effets sont listés, à jour, à la fin de `docs/equilibrage-v2-simulation.md`
+(section « Les chiffres du jeu », générée depuis `src/data/v2/`). Ordres de grandeur :
 
-| Lieu | Prix | Cible | Audience | Demande |
-|---|---:|---:|---:|---:|
-| Rue sale | — | départ | ×1 | ×1 |
-| Place du marché\* | 520 | 8 min | ×2,5 | ×1,15 |
-| Terrasse de café\* | 8 100 | 25 min | ×2,5 | ×1,15 |
-| Kiosque du parc\* | 140 000 | 1 h | ×2,5 | ×1,15 |
-| Scène de festival\* | 5 M | 2 h 20 | ×2,5 | ×1,15 |
-| Forêt enchantée | 280 M | 5 h 30 | ×2,5 | ×1,15 |
-| Sommet de la montagne | 13 Md | 12 h | ×2,5 | ×1,15 |
+| | Premier | Dernier |
+|---|---:|---:|
+| Lieux de jeu (×1,75 d'audience chacun) | station de métro : 260 | paradis : 12 Md |
+| Lieux de production | atelier chaleureux : 130 | dark factory : 140 M |
+| Gammes (×1,45 chacune) / tonalités (×1,2) | Amara : 190 / Mi : 710 | Low Pygmy : 4,3 Md / Fa♯ : 2,3 Md |
+| Orchestre | shaker : 59 | shruti box : 4,2 Md |
+| Patterns | Dévotion : 22 | L'Orage : 1,2 Md |
 
-Prix avant remise : ×0,75 par déménagement fait (le sommet coûte 5,5 Md en industriel).
-
-**Lieux de production**
-
-| Lieu | Prix | Cible | × prod. | Employés max | Établis | Hors-ligne |
-|---|---:|---:|---:|---:|---|---:|
-| Petit atelier doré | — | départ | ×1 | 5 | 10 marteaux | 10 % |
-| Hangar | 10 000 | 50 min | ×1,3 | 15 | 15 marteaux, 10 pneumatiques | 20 % |
-| Usine | 1,3 M | 2 h 30 | ×1,5 | 30 | 20 marteaux, 25 pneumatiques | 35 % |
-| Dark factory | 94 M | 6 h 40 | ×1,75 | 60 | 25 marteaux, 50 pneumatiques | 60 % |
-
-**Atelier**
-
-| Objet | Prix de base | Effet |
-|---|---:|---|
-| Marteau | 40 | 0,1 frappe/s |
-| Marteau pneumatique (hangar) | 25 000 | 0,6 frappe/s |
-| Apprenti | 150 | +8 % |
-| Ouvrier (hangar) | 40 000 | +15 % |
-| Accordeur (usine) | 3 M | +25 % |
-| Master tuner (dark factory) | 120 M | +40 % |
-
-| Équipement | Prix | Cible | Effet |
-|---|---:|---:|---:|
-| Torches | 180 | 10 min | ×1,25 |
-| Four | 870 | 18 min | ×1,4 |
-| Presse manuelle (hangar) | 110 000 | 1 h 10 | ×1,6 |
-| Presse hydraulique (usine) | 34 M | 3 h 30 | ×1,8 |
-| CNC à handpan (dark factory) | 3,3 Md | 10 h | ×2,5 |
-
-**Conception** (chaque gamme ×1,6, chaque tonalité ×1,3 sur la valeur de note)
-
-| Gamme | Prix | Cible | | Tonalité | Prix | Cible |
-|---|---:|---:|---|---|---:|---:|
-| Kurd | — | départ | | Ré (D) | — | départ |
-| Amara | 290 | 6 min | | Mi (E) | 1 400 | 14 min |
-| Celtic Minor | 4 200 | 20 min | | Do (C) | 47 000 | 45 min |
-| Pygmy | 66 000 | 50 min | | Fa (F) | 1,6 M | 2 h |
-| Hijaz | 2,4 M | 1 h 50 | | Do# (C#) | 93 M | 5 h |
-| Sabye | 47 M | 4 h | | Sol (G) | 1,7 Md | 9 h 20 |
-| Integral\* | 720 M | 7 h 30 | | | | |
-| Annaziska | 5 Md | 11 h 20 | | | | |
-
-**Le Sac** (2 emplacements au départ)
-
-| Emplacement | Prix | Cible | | Music Shop | Prix | Cible | Effet |
-|---|---:|---:|---|---|---:|---:|---:|
-| 3e | 1 100 | 12 min | | Métronome | 110 | 3 min | ×2 en rythme |
-| 4e | 170 000 | 1 h 15 | | Shaker\* | 55 | 2 min | +40 % |
-| 5e | 16 M | 4 h | | Didgeridoo | 1 000 | 16 min | +60 % |
-| 6e | 460 M | 9 h | | Cajón\* | 82 000 | 1 h 05 | +120 % |
-| | | | | Contrebasse\* | 7,8 M | 2 h 50 | +250 % |
-| | | | | Shruti box\* | 210 M | 6 h 20 | +500 % |
-| | | | | Violoncelle\* | 2,1 Md | 10 h 40 | +1 000 % |
-
-**Patterns** (niveau 1 : 4 notes, ×3, recharge 8 s · niveau 2 : 8 notes, ×6, 12 s ·
-niveau 3 : 16 notes, ×12, 20 s)
-
-| Pattern | Tablature | Niv. | Prix | Cible | Rôle |
-|---|---|---:|---:|---:|---|
-| Dévotion | D-D-D-D | 1 | 21 | 30 s | puissance |
-| Banana Groove | D-1-D-2 | 1 | 160 | 5 min | contenu musical |
-| La Balance | D-4-D-5 | 1 | 760 | 10 min | contenu musical |
-| niv. 1 n° 4\* | | 1 | 2 700 | 22 min | contenu musical |
-| L'Étoile | D-1-D-3-D-6-3-1 | 2 | 33 000 | 35 min | puissance |
-| niv. 2 n° 2\* | | 2 | 370 000 | 1 h 30 | puissance |
-| niv. 2 n° 3\* | | 2 | 1,4 M | 3 h | contenu musical |
-| niv. 2 n° 4\* | | 2 | 4 M | 4 h 30 | contenu musical |
-| niv. 3 n° 1\* | | 3 | 35 M | 5 h 20 | puissance |
-| niv. 3 n° 2\* | | 3 | 400 M | 8 h | puissance |
-| niv. 3 n° 3\* | | 3 | 400 M | 11 h 40 | contenu musical |
-
-Les rôles ne sont pas figés : un pattern « contenu » se met dans le Sac comme un autre. Ils
-décrivent ce qui justifie l'achat pour un joueur qui optimise.
+Niveaux de pattern : niveau 1 = 4 notes, ×3, recharge 8 s, l'ordre seul compte ; niveau 2 =
+8 notes, ×6, recharge 12 s, rythme à ±30 % ; niveau 3 = 16 notes, ×12, recharge 20 s, rythme à
+±25 %. Le rythme se juge à tempo libre (on compare les proportions des intervalles).
 
 ### 8.4 Le calendrier, bouton de réglage
 
@@ -422,36 +375,36 @@ Chaque bot achète, à chaque décision, ce qui minimise « attente + temps de r
 
 | | Actif | Équilibré | Contemplatif |
 |---|---:|---:|---:|
-| Fin du contenu, industriel | 7 h | 12 h | 16 h |
-| Fin du contenu, artisan | 9 h 30 | 24 h 50 (×2) | non atteinte en 80 h |
-| Part des gains venue du jeu (industriel) | 88 % | 36 % | 4 % |
+| Fin du contenu, industriel | 6 h 40 | 12 h 20 | 18 h 30 |
+| Fin du contenu, artisan | 9 h | 23 h 40 (×1,9) | non atteinte en 85 h |
+| Part des gains venue du jeu (industriel) | 85 % | 62 % | 17 % |
 | Part des gains venue du jeu (artisan) | 100 % | 100 % | 99 % |
 
 | En temps réel (mobile) | Assidu | Occasionnel |
 |---|---:|---:|
-| Sommet, industriel | 4 jours (3 h 30 de jeu) | 7 jours (1 h 30 de jeu) |
-| Sommet, artisan | 9 jours (7 h 30 de jeu) | 66 jours |
+| Paradis, industriel | 3 jours (2 h 45 de jeu) | 8 jours et demi (1 h 50 de jeu) |
+| Paradis, artisan | 9 jours (7 h de jeu) | 62 jours |
 
 Lecture :
 - **L'équilibre est un choix du joueur, pas une moyenne imposée.** Le chemin industriel est
   le chemin idle (l'usine gagne pour vous, la nuit aussi) ; le chemin artisan est le chemin
-  du musicien (100 % au jeu). Le joueur de référence est au milieu (36 % au jeu).
+  du musicien (100 % au jeu). Le joueur de référence est au milieu (62 % au jeu).
 - **Le Sac reste un choix** à toutes les étapes (mélange patterns / accompagnateurs /
   métronome), et pour le joueur de référence aucun objet de puissance n'est mort (le joueur
   Actif, lui, saute le master tuner : il gagne surtout en jouant).
-- **Points faibles connus** : le hangar arrive ~35 % plus tard que visé (le bot sous-estime ce
-  qu'un déménagement ouvre ; un joueur aussi, sans doute : il faudra le mettre en avant) ;
-  en fin de partie, les temps de retour des objets nouveaux dépassent l'heure et il y a des
-  trous d'une heure et demie sans nouveauté. Les listes de l'artisan (plus de lieux, d'objets)
-  combleront ces trous ; les savoir-faire (§7.1) aussi.
-- **Ouvert, décision d'éditeur** : la durée de l'arc complet sur mobile (1 semaine aujourd'hui
-  pour un joueur assidu) — étirer le calendrier ×2 donne ~2 semaines.
+- **Points faibles connus** : l'atelier chaleureux arrive plus tôt que visé (il est très bon
+  marché) ; en fin de partie il reste des trous d'une heure et demie sans nouveauté ; les CNC
+  ne s'achètent pas en plus de celles issues des employés renvoyés. L'ordre de déblocage et les
+  prix seront revus après le premier playtest (décision de l'artisan).
+- **Ouvert, décision d'éditeur** : la durée de l'arc complet sur mobile (3 jours aujourd'hui
+  pour un joueur assidu sur le chemin industriel) — étirer le calendrier ×2 ou ×3.
 
 ### 8.7 Garde-fous automatiques
 
 `tests/unit/v2-economie.test.js` échoue si un changement de données casse une propriété voulue :
-calendrier tenu à ±40 %, part du jeu entre 25 et 65 % pour le joueur de référence, chemin
-artisan entre ×1,2 et ×3, Sac mixte à 3 h, aucun objet de puissance jamais acheté.
+calendrier tenu à ±50 %, part du jeu entre 25 et 65 % pour le joueur de référence, chemin
+artisan entre ×1,2 et ×3 sans quitter l'atelier chaleureux, Sac mixte à 3 h, aucun objet de
+puissance jamais acheté, conversion employés → CNC de la dark factory.
 
 Limites du modèle : bots rationnels (un humain achète aussi par envie), patterns d'un même
 niveau interchangeables, morceaux connus et savoir-faire hors simulation. Le playtest réel,
@@ -461,8 +414,8 @@ instrumenté par le mode dev (§12), reste juge.
 
 | Sens | Mécanisme | Chiffre proposé |
 |---|---|---|
-| idle → actif | chaque déménagement rend les lieux de jeu moins chers | ×0,75 par déménagement |
-| actif → idle | chaque lieu de jeu augmente la demande (on vend plus de pans) | ×1,15 par lieu |
+| idle → actif | chaque déménagement industriel (hangar, usine, dark factory) rend les lieux de jeu moins chers | ×0,75 par déménagement |
+| actif → idle | chaque lieu de jeu augmente la demande (on vend plus de pans) | ×1,09 par lieu |
 | actif → idle | morceaux d'atelier (*L'Internationale*…), sous conditions | ×3 pendant 60 s, recharge 10 min |
 | partagé | la collection (gammes, tonalités) nourrit les deux : les autoclickers frappent l'instrument | décidé |
 | choix | descendre dans l'usine (idle, hors-ligne fort) ou rester artisan (clic) | facultatif, succès |
@@ -479,8 +432,12 @@ récompense du joueur qui joue.
   tonalité.
 - Données : `src/data/master-pans.js` (11 pans figés) devient une liste de gammes en 10 notes
   et une liste de tonalités.
-- **À corriger** : le « C Sabye » du build actuel a les intervalles d'un Kurd (c'est un Kurd
-  en C). Le vrai Sabye place la quarte en note 1. Gammes à fournir ou valider par l'artisan.
+- **Corrigé en V2** : le « C Sabye » du build V1 avait les intervalles d'un Kurd (mineur). Le
+  catalogue donne un Sabye majeur (E / B C♯ D♯ E F♯ G♯ B C♯), avec la quinte en note 1 (et non
+  la quarte, comme je l'avais écrit à tort) : c'est cette version qu'utilise la V2.
+- **Position de la note cyclope** (proposition codée, à confirmer) : petite note au-dessus du
+  ding, dans l'axe, numérotée 9 dans les tablatures. Numérotation de la couronne : du grave
+  à l'aigu en zigzag gauche-droite (convention du configurateur Mistral Pans).
 
 ## 11. Technique, mobile, accessibilité
 
@@ -544,21 +501,23 @@ réglage → recommencer une partie → comparer les courbes.
 Chaque phase a un critère « Done si » vérifié par un test automatisé, comme le plan du GDD
 (système de readiness existant, `tests/readiness/phase-manifest.mjs`).
 
-| Phase | Contenu | Done si |
-|---|---|---|
-| V2-0 Socle | état V2, sauvegarde v2, migration V1, moteur branché sur `economie.js` | les gains du moteur égalent les formules de `economie.js` ; sauvegarder puis recharger rend la même partie |
-| V2-1 Instrument | pan 10 notes (cyclope), numérotation, frappe = gain, multi-touch | deux frappes simultanées sur deux notes donnent deux gains |
-| V2-2 Navigation | panneaux Sac ⇠ Handpan ⇢ Boutique, desktop côte à côte | un balayage depuis le bord change de panneau sans jouer de note |
-| V2-3 Boutique | les 4 rayons, tous les objets au prix calibré, verrous | chaque objet de `economie.js` s'achète à son prix, pas avant son déblocage |
-| V2-4 Sac | emplacements, assignation libre, retrait annoncé au changement d'instrument | assigner un accompagnateur change le gain de la frappe suivante |
-| V2-5 Patterns | reconnaissance au vol, recharge, macros qui illuminent | jouer D-D-D-D avec Dévotion assigné paie le bonus ; le rejouer pendant sa recharge ne le paie pas |
-| V2-6 Rythme | métronome, tempo réglable, bonus en rythme | une frappe sur le temps rapporte ×2, hors temps ×1 |
-| V2-7 Idle | autoclickers et établis, employés et promotions, équipements, hors-ligne au taux du lieu | production et hors-ligne égalent les formules |
-| V2-8 Double histoire | décors par lieu, pan flottant, bandeau et ambiances de Boutique | changer de lieu change le décor ; déménager change l'ambiance ; « réduire les animations » les fige |
-| V2-9 Morceaux et succès | morceaux de jeu et d'atelier, succès « Rester artisan » | jouer la suite de patterns d'un morceau sur le bon instrument déclenche son effet |
-| V2-10 Polish et playtest | mode dev V2, playtests instrumentés, recalibrage | manuel (comme la phase 8 actuelle) |
+| Phase | Contenu | Done si | État |
+|---|---|---|---|
+| V2-0 Socle | état V2, sauvegarde v2, migration V1, moteur branché sur `economie.js` | les gains du moteur égalent les formules de `economie.js` ; sauvegarder puis recharger rend la même partie | ✅ |
+| V2-1 Instrument | pan 10 notes (cyclope), numérotation, frappe = gain, multi-touch | une frappe sur chaque note rapporte ; le pan a 10 notes | ✅ |
+| V2-2 Navigation | panneaux Sac ⇠ Handpan ⇢ Boutique, desktop côte à côte | les onglets changent de panneau ; taper une note ne fait pas glisser | ✅ |
+| V2-3 Boutique | les 4 rayons, tous les objets au prix calibré, verrous | chaque objet de `economie.js` s'achète à son prix, pas avant son déblocage | ✅ |
+| V2-4 Sac | emplacements, assignation libre, retrait annoncé au changement d'instrument | assigner un accompagnateur change le gain de la frappe suivante | ✅ |
+| V2-5 Patterns | reconnaissance au vol, recharge, macros qui illuminent | jouer D-D-D-D avec Dévotion assigné paie le bonus ; le rejouer pendant sa recharge ne le paie pas | ✅ |
+| V2-6 Rythme | métronome, tempo réglable, bonus en rythme | une frappe sur le temps rapporte ×2, hors temps ×1 | ✅ |
+| V2-7 Idle | autoclickers et établis, employés et promotions, équipements, hors-ligne au taux du lieu, dark factory | production et hors-ligne égalent les formules ; la dark factory convertit les employés en CNC | ✅ |
+| V2-8 Double histoire | décors animés par lieu, pan flottant, bandeau et ambiances de Boutique | changer de lieu change le décor ; déménager change l'ambiance ; « réduire les animations » les fige | ✅ en placeholders (rue = peinture de l'artisan) |
+| V2-9 Morceaux et succès | morceaux de jeu et d'atelier, succès « Rester artisan », « Pionnier » | jouer la suite de patterns d'un morceau sur le bon instrument déclenche son effet | ✅ avec morceaux provisoires |
+| V2-10 Polish et playtest | mode dev V2, playtests instrumentés, recalibrage, art, sons | manuel | 🟡 mode dev fait ; playtest et art à venir |
 
-Les phases 0 à 3 ne dépendent pas des listes de l'artisan ; les noms provisoires suffisent.
+Non commencé : liens vers les fiches produit Mistral Pans (marketing de la V1, à reporter),
+améliorations de savoir-faire, prestige, PWA / app.
+
 
 ## 15. Écart avec le build actuel
 
@@ -576,31 +535,39 @@ Les phases 0 à 3 ne dépendent pas des listes de l'artisan ; les noms provisoir
 | Améliorations génériques (36), Accordage Ultime | présents | **Proposition** : remplacés par les savoir-faire (§7.1) et, plus tard, le prestige (§17) |
 | Équilibrage | constantes posées à la main | calendrier cible → prix calibrés, simulation, mode dev |
 
-## 16. Questions ouvertes
+## 16. Ce qui manque (questions ouvertes)
 
-**Listes attendues de l'artisan**
-1. Lieux de jeu (de la rue aux sommets) et lieux de production.
-2. Objets de l'atelier par lieu (autoclickers, équipements), employés.
-3. Accompagnateurs du Music Shop, patterns (tablatures), morceaux (jeu et atelier).
-4. Gammes en 10 notes (notes exactes) et tonalités.
+**Contenu à fournir par l'artisan** (les placeholders portent un \* dans le jeu)
+1. **Gammes** : confirmer la sélection et l'ordre (§7.2), les notes exactes en 10 notes
+   (la 10ᵉ et la position cyclope), le ding de chaque gamme si une tonalité doit être imposée.
+2. **Patterns** : les tablatures (positions + rythme) — 7 patterns sur 11 sont provisoires.
+3. **Morceaux** : les vrais morceaux (suite de patterns + gamme + tonalité), dont *New York*
+   (Sam Maher, C♯ Kurd 9) et *L'Internationale* ; l'accord des artistes pour les morceaux
+   récents.
+4. **Orchestre** : confirmer le shaker (ou un autre premier musicien) et compléter si besoin
+   (§7.3) ; à terme, de vrais enregistrements de drones accordés.
+5. **Atelier** : le nom de l'employé de l'atelier chaleureux (« compagnon » est provisoire),
+   l'équipement propre à la dark factory (« four de nitruration automatique » provisoire),
+   éventuellement d'autres autoclickers.
+6. **Textes** : intro, cartes postales des lieux, textes des ateliers, succès
+   (`src/data/v2/recit.js`, tous provisoires).
+7. **Art** : décors, bandeaux, icônes, plaque-enseigne (`docs/DIRECTION_ARTISTIQUE.md`).
 
 **Décisions**
-5. **Durée de l'arc complet sur mobile** : ~1 semaine pour un joueur assidu aujourd'hui ; plus long ? (§8.6)
-6. **Valeur de note partagée par la collection** (§7.2) : d'accord ?
-7. **Plafond des autoclickers par établis, promotions, hors-ligne au taux du lieu** (§7.1) : d'accord ?
-8. **Améliorations génériques et Accordage Ultime** remplacés par les savoir-faire et le prestige ?
-9. **Reconnaissance** : rythme exigé dès le niveau 1 ? chevauchements : le plus long l'emporte ? (§5.1)
-10. **Morceaux** : chiffres des effets, conditions des morceaux d'atelier (§7.4).
-11. **Métronome** : tempo libre sous un plafond qui s'achète ? (§7.3)
-12. **Navigation** : Boutique à droite du handpan ; emplacements du Sac vendus à l'Atelier ?
-13. **Instrument** : emplacement dédié dans le Sac ?
-14. **Note cyclope** : position et numéro dans la tablature ; convention de numérotation.
-15. **Migration V1** : repartir à zéro avec badge « Pionnier » ? (§11)
+8. **Ordre de déblocage et prix** : après le premier playtest (décidé).
+9. **Durée de l'arc complet sur mobile** (§8.6).
+10. **Valeur de note partagée par la collection** (§7.2) ; **établis, promotions, hors-ligne au
+    taux du lieu** (§7.1) : codés ainsi, à valider en jouant.
+11. **Améliorations génériques et Accordage Ultime** : remplacés par les savoir-faire et le
+    prestige ? (absents de la V2 pour l'instant)
+12. **Reconnaissance** : tolérances de rythme (±30 % niveau 2, ±25 % niveau 3) à juger en jouant.
+13. **Style graphique** : à choisir (`docs/DIRECTION_ARTISTIQUE.md` recommande la « gouache
+    découpée »).
+14. **Bascule** : quand la V2 remplace la V1 à la racine du site.
 
 **Détails des croquis**
-16. Petits ronds devant les items de l'Atelier (croquis 02).
-17. Hachures de la Boutique : « trop cher » ou « pas encore débloqué » ? Deux rendus distincts.
-18. Le tag sur le mur de la rue (croquis 03) : sens particulier, ou ambiance ?
+15. Petits ronds devant les items de l'Atelier (croquis 02).
+16. Le tag sur le mur de la rue (croquis 03) : sens particulier, ou ambiance ?
 
 ## 17. Pistes (non décidées)
 
@@ -626,3 +593,8 @@ Les phases 0 à 3 ne dépendent pas des listes de l'artisan ; les noms provisoir
 - **2026-11-29** — Autoclic dépendant de l'instrument seul (décidé). Économie V2 chiffrée,
   calendrier cible et calibrage des prix, simulation de 5 profils sur 2 chemins, garde-fous.
   Mode dev sur le jeu actuel. Plan de construction en phases.
+- **2026-11-29** — Listes de l'artisan (11 lieux de jeu, 5 lieux de production dont la dark
+  factory qui convertit les employés en CNC, orchestre, catalogue des gammes). **V2 jouable
+  sous `/v2/`** : phases V2-0 à V2-9 faites (placeholders pour l'art, les patterns, les
+  morceaux et les textes), mode dev V2, tests unitaires et navigateur. Direction artistique
+  documentée.

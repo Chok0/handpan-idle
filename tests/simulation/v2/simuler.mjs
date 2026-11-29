@@ -257,6 +257,40 @@ export function jamaisAchetes(res) {
   return tous.filter((k) => !faits.has(k));
 }
 
+// -- Les chiffres du jeu, tels qu'ils sont dans economie.js / prix.js -------------------------
+function fmt(n) {
+  if (n >= 1e9) return `${(n / 1e9).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Md`;
+  if (n >= 1e6) return `${(n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M`;
+  return Math.round(n).toLocaleString('fr-FR');
+}
+function tablesDonnees() {
+  const L = ['## Les chiffres du jeu (générés depuis src/data/v2)', ''];
+  L.push('| Lieu de jeu | Prix | Audience | Demande |', '|---|---:|---:|---:|');
+  for (const l of E.LIEUX_JEU) L.push(`| ${l.nom} | ${fmt(l.cout)} | ×${l.audience} | ×${l.demande} |`);
+  L.push('', '| Lieu de production | Prix | × prod. | Employés max | Établis | Hors-ligne | × prix lieux de jeu |', '|---|---:|---:|---:|---|---:|---:|');
+  for (const l of E.LIEUX_PROD) L.push(`| ${l.nom}${l.renvoie ? ' (renvoie les employés → CNC)' : ''} | ${fmt(l.cout)} | ×${l.mult} | ${l.plafond} | ${Object.entries(l.etablis).map(([k, v]) => `${v} ${k.replace('_', ' ')}`).join(', ')} | ${Math.round(l.horsLigne * 100)} % | ×${l.remiseJeu} |`);
+  L.push('', '| Atelier (exemplaires) | Prix de base | Effet |', '|---|---:|---|');
+  for (const a of E.AUTOCLICKERS) L.push(`| ${a.nom} | ${fmt(a.coutBase)} | ${a.frappesParS} frappe/s |`);
+  for (const x of E.EMPLOYES) L.push(`| ${x.nom} | ${fmt(x.coutBase)} | +${Math.round(x.bonus * 100)} % |`);
+  L.push('', '| Équipement | Prix | Effet |', '|---|---:|---:|');
+  for (const q of E.EQUIPEMENTS) L.push(`| ${q.nom} | ${fmt(q.cout)} | ×${q.mult} |`);
+  L.push('', `| Gamme (×${E.MULT_PAR_GAMME} chacune) | Prix | | Tonalité (×${E.MULT_PAR_TONALITE} chacune) | Prix |`, '|---|---:|---|---|---:|');
+  const n = Math.max(E.GAMMES.length, E.TONALITES.length);
+  for (let i = 0; i < n; i++) {
+    const g = E.GAMMES[i];
+    const t = E.TONALITES[i];
+    L.push(`| ${g ? g.nom : ''} | ${g ? fmt(g.cout) : ''} | | ${t ? `${t.nom} (${t.id})` : ''} | ${t ? fmt(t.cout) : ''} |`);
+  }
+  L.push('', '| Sac et Music Shop | Prix | Effet |', '|---|---:|---|');
+  E.EMPLACEMENTS.forEach((c, i) => L.push(`| ${i + 3}e emplacement | ${fmt(c)} | |`));
+  L.push(`| Métronome | ${fmt(E.METRONOME.cout)} | ×${E.METRONOME.bonusEnRythme} en rythme |`);
+  for (const a of E.ACCOMPAGNATEURS) L.push(`| ${a.nom} | ${fmt(a.cout)} | +${Math.round(a.bonus * 100)} % |`);
+  L.push('', '| Pattern | Tablature | Niveau | Prix |', '|---|---|---:|---:|');
+  for (const p of E.PATTERNS) L.push(`| ${p.nom} | ${p.tab.join('-')} | ${p.niveau} | ${fmt(p.cout)} |`);
+  L.push('');
+  return L;
+}
+
 export function toutSimuler() {
   const out = [];
   for (const profil of Object.keys(PROFILS)) {
@@ -358,6 +392,8 @@ function rapport(resultats) {
   }
   L.push(`| Temps de jeu en ligne total | ${calRes.map((r) => duree(r.tEnLigne)).join(' | ')} |`);
   L.push(`| Part des ♫ gagnée en jouant | ${calRes.map((r) => pct(r.partActive)).join(' | ')} |`, '');
+
+  L.push(...tablesDonnees());
 
   const eq = get('equilibre', 'industriel');
   const ea = get('equilibre', 'artisan');
