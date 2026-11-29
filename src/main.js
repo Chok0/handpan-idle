@@ -12,6 +12,11 @@ import { getPattern, PATTERNS, MAX_PATTERNS_EQUIPPED } from './data/patterns.js'
 import { INTRO } from './data/story.js';
 import { isOnBeat } from './engine/percussion.js';
 import * as purchasesEngine from './engine/purchases.js';
+import { bootDev } from './dev/boot.js';
+
+// Mode dev (`?dev`) : réglages appliqués AVANT le moteur, pour que le crédit hors-ligne du
+// chargement soit déjà calculé avec eux. Hors mode dev, ne fait rien.
+const dev = bootDev();
 
 const engine = new GameEngine();
 const audio = new AudioEngine();
@@ -500,7 +505,7 @@ function updateTopbar() {
 function loop(now) {
   if (now - lastSimTime >= SIM_INTERVAL_MS) {
     const dt = (now - lastSimTime) / 1000;
-    engine.tick(dt);
+    engine.tick(dt * dev.hooks.timeScale); // timeScale = 1 hors mode dev
     audio.syncWithState(engine.state);
     checkStoryBeats();
     lastSimTime = now;
@@ -534,3 +539,15 @@ document.addEventListener('visibilitychange', () => {
 
 // Exposé pour le débogage manuel et les tests e2e (cf. tests/e2e).
 window.PanIdle = { engine, audio, purchasesEngine, PATTERNS };
+
+// Panneau du mode dev : chargé à la demande, jamais pour un joueur ordinaire.
+if (dev.enabled) {
+  import('./dev/panel.js').then(({ mountDevPanel }) => {
+    window.PanIdle.devPanel = mountDevPanel({
+      engine,
+      hooks: dev.hooks,
+      offlineReport,
+      overrides: dev.overrides,
+    });
+  });
+}

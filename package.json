@@ -11,7 +11,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "sim": "node tests/simulation/run-simulation.mjs",
-    "readiness": "node tests/readiness/run-readiness.mjs"
+    "readiness": "node tests/readiness/run-readiness.mjs",
+    "v2:simuler": "node tests/simulation/v2/simuler.mjs --rapport docs/equilibrage-v2-simulation.md",
+    "v2:calibrer": "node tests/simulation/v2/calibrer.mjs && node tests/simulation/v2/simuler.mjs --rapport docs/equilibrage-v2-simulation.md"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",

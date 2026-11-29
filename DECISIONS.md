@@ -332,6 +332,64 @@ strictement nul.
   visuellement au-dessus au moment du clic. `dismissModals()` avant le clic, comme partout
   ailleurs dans la suite e2e.
 
+## Mode dev et moteur entièrement piloté par les données (outillage d'équilibrage)
+
+Demande de l'artisan : « extraire les données de mes parties et moduler mes courbes de
+progression avant un reset ».
+
+- **Le moteur codait en dur une partie de ses valeurs.** `globalProductionMultiplier` et
+  `employeesMax` utilisaient `1.1`, `1.15`, `5`, `15`… au lieu de lire `multPer`,
+  `employeesMaxPer`, `mult` dans `balance-constants.js` : changer ces champs ne changeait
+  rien. Ils lisent désormais les tables (mêmes valeurs, tests inchangés). C'est la condition
+  pour qu'un réglage du mode dev, qui écrit dans ces tables, ait un effet.
+- **Les réglages écrivent dans les tables de données**, que le moteur relit à chaque calcul :
+  aucun câblage supplémentaire par valeur. Seuls trois leviers sans champ propre passent par
+  `src/data/tuning-runtime.js` (croissance des prix, × production idle, × gains actifs), neutres
+  par défaut. Appliquer repart toujours des valeurs d'origine (capturées au chargement) :
+  appliquer deux fois ne multiplie pas deux fois.
+- **Le moteur n'est pas modifié pour l'enregistrement** : `src/dev/session.js` enveloppe ses
+  méthodes publiques (tick, click, achats, jalons) seulement en mode dev.
+- **Les réglages ne s'appliquent qu'en mode dev**, sur l'appareil qui les a posés : un joueur
+  ordinaire ne peut jamais hériter d'une courbe de test.
+- **Une partie accélérée, trichée ou réglée en cours de route est marquée comme telle** dans
+  ses exports et l'historique : sinon on compare des courbes qui ne se comparent pas.
+- **« Appliquer et recommencer »** archive la partie (résumé + courbes compactes, 48 points par
+  métrique) avant d'effacer la sauvegarde : c'est ce qui permet de superposer la courbe
+  suivante à la précédente.
+- Couleurs des courbes (teal = partie en cours, orange pointillé = précédente) validées pour
+  la vision des couleurs et le contraste sur le fond `#1E1B17` ; le gris initialement prévu
+  pour la partie précédente échouait au contrôle.
+
+## V2 — choix d'implémentation
+
+- **La V2 vit à côté de la V1** (`/v2/`), pas à sa place : la V1 reste en ligne et ses tests
+  restent verts tant que la V2 n'a pas été jouée par l'artisan. La bascule consistera à
+  déplacer `v2/index.html` à la racine.
+- **Un seul catalogue d'achats** (`src/v2/engine/offres.js`) sert au moteur, à la Boutique et
+  à la simulation : une règle de déblocage ne peut pas diverger entre ce que le joueur voit
+  et ce que l'équilibrage a simulé.
+- **L'état du jeu étend celui de l'économie sans renommer ses champs** : les formules de
+  `economie.js` s'appliquent directement à la partie (test : une frappe rapporte exactement
+  `gainFrappe(état)`).
+- **Reconnaissance des patterns** : suffixe des dernières frappes ; une pause de plus de
+  2,5 s coupe la phrase ; le plus long l'emporte (un court en attente est payé si le long
+  échoue ou si le joueur s'arrête 1,5 s) ; les frappes d'un pattern payé ne servent pas
+  deux fois ; rythme jugé à tempo libre par les proportions des intervalles. Pendant un
+  morceau entamé, le pattern attendu ignore sa recharge.
+- **Instrument** : le ding se place entre La2 et Sol♯3 ; la 10ᵉ note (cyclope) prolonge la
+  gamme d'un degré ; les notes sont jouées avec l'échantillon Mistral Pans le plus proche,
+  transposé (`playbackRate`) — les 25 échantillons ne couvrent pas toutes les tonalités.
+- **Orchestre** : drones synthétisés et accordés sur le ding, faute d'enregistrements ; ils
+  redémarrent quand la tonalité ou le tempo change.
+- **Décors** : placeholders procéduraux (dégradés, silhouettes SVG, particules canvas, effets
+  CSS) ; la rue utilise la peinture de l'artisan. Un lieu passe aux vrais dessins en
+  déclarant ses `calques` (parallaxe automatique). Tout se fige avec « réduire les animations ».
+- **Mode dev** : le panneau V1 est devenu générique via un adaptateur (`src/dev/
+  adaptateur-v1.js`, `src/v2/dev/adaptateur-v2.js`) ; la V2 a ses propres clés de stockage
+  (réglages, partie, historique) pour ne jamais mélanger les courbes des deux versions.
+- **Serveur de dev** : sert `index.html` pour un dossier (`/v2/` → `/v2/index.html`), comme
+  GitHub Pages, et les types MIME des images, polices et sons.
+
 ## Notes de testing (pas des bugs produit)
 
 - **Clics `{ force: true }` sur `.note-group` dans les tests e2e** : la respiration idle

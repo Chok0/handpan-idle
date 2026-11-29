@@ -4,7 +4,7 @@
 import {
   TOOLS, EMPLOYEE_TIERS, BUILDINGS_NIVEAU1, BUILDINGS_NIVEAU2, BUILDINGS_NIVEAU3, MULTIPLIERS,
 } from '../../data/balance-constants.js';
-import { formatNumber } from '../../engine/economy.js';
+import { formatNumber, costGrowthPct } from '../../engine/economy.js';
 import { employeesMax, employeeTotalCount, productionPerSecond, bonusMarteaux } from '../../engine/production.js';
 import { isNiveau2Unlocked, isNiveau3Unlocked, isEmployeeTierUnlocked, isMultiplierUnlocked } from '../../engine/unlocks.js';
 import * as purchases from '../../engine/purchases.js';
@@ -65,7 +65,7 @@ function renderEmployees(state) {
         subtitle: `+${formatNumber(1 / tier.interval)} par seconde`,
         count: `Possédés : ${count}`,
         info: `Produit 1 handpan toutes les ${tier.interval} s, soit ${(1 / tier.interval).toFixed(3)}/s. `
-          + `Le prix monte de 15 % à chaque recrutement du même échelon.`
+          + `Le prix monte de ${costGrowthPct()} % à chaque recrutement du même échelon.`
           + (tier.convertFrom ? ` Promouvoir consomme un ${EMPLOYEE_TIERS.find((t) => t.id === tier.convertFrom).label} et coûte moins cher qu'un recrutement direct.` : ''),
         variant: count > 0 ? 'owned' : '',
         actions: `<div class="card-actions">
@@ -136,7 +136,7 @@ function renderMultipliers(state) {
         subtitle: `Production globale ×${m.mult}`,
         count: count > 0 ? `Acheté ${count} fois` : '',
         info: `Multiplie toute la production par ${m.mult}, cumulable : ${count} exemplaire(s) `
-          + `donnent ×${formatNumber(Math.pow(m.mult, count))}. Le prix monte de 15 % à chaque achat.`,
+          + `donnent ×${formatNumber(Math.pow(m.mult, count))}. Le prix monte de ${costGrowthPct()} % à chaque achat.`,
         variant: count > 0 ? 'owned' : '',
         actions: buyBtn({ action: 'buy-multiplier', id: m.id, price, label: 'Installer', affordable: state.handpans >= price }),
       });
