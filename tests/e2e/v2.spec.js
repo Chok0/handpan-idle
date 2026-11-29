@@ -1,0 +1,146 @@
+// V2 — critères « Done si » vérifiés dans un vrai navigateur (SPEC_V2 §14).
+import { test, expect } from '@playwright/test';
+
+async function demarrerV2(page) {
+  await page.goto('/v2/');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/v2/');
+  await page.waitForFunction(() => window.PanIdleV2?.moteur);
+  if (await page.locator('#modale').isVisible()) await page.locator('#modale-ok').click();
+}
+
+const pans = (page) => page.evaluate(() => window.PanIdleV2.moteur.etat.pans);
+const donner = (page, n) => page.evaluate((n) => { window.PanIdleV2.moteur.etat.pans += n; }, n);
+
+test.describe('V2-0 / V2-1 — Socle et instrument', () => {
+  test('le handpan a 10 notes, une frappe rapporte, la partie survit au rechargement', async ({ page }) => {
+    await demarrerV2(page);
+    await expect(page.locator('.v2-note')).toHaveCount(10);
+    await expect(page.locator('.v2-note--cyclope')).toHaveCount(1);
+    await page.locator('.v2-note--ding').click({ force: true });
+    await expect.poll(() => pans(page)).toBeGreaterThan(0);
+    const avant = await pans(page);
+    await page.evaluate(() => window.PanIdleV2.moteur.sauvegarder());
+    await page.reload();
+    await page.waitForFunction(() => window.PanIdleV2?.moteur);
+    expect(await pans(page)).toBeGreaterThanOrEqual(avant);
+  });
+
+  test('une partie V1 existante donne le badge Pionnier sans être effacée', async ({ page }) => {
+    // Stockage préparé AVANT les scripts de la page : sinon sa sauvegarde de fermeture
+    // (beforeunload) réécrit une partie V2 entre le nettoyage et le rechargement.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('prepare')) return;
+      sessionStorage.setItem('prepare', '1');
+      localStorage.clear();
+      localStorage.setItem('panidle_save_v1', '{"version":1,"handpans":99}');
+    });
+    await page.goto('/v2/');
+    await expect(page.locator('#modale-titre')).toContainText('pionnier');
+    expect(await page.evaluate(() => localStorage.getItem('panidle_save_v1_archive'))).toContain('99');
+  });
+});
+
+test.describe('V2-2 — Navigation par panneaux (mobile)', () => {
+  test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
+
+  test('les onglets changent de panneau ; taper une note ne fait pas glisser', async ({ page }) => {
+    await demarrerV2(page);
+    const gauche = () => page.evaluate(() => document.getElementById('panneaux').scrollLeft);
+    const depart = await gauche();
+    await page.locator('.v2-note').nth(3).tap({ force: true });
+    await page.waitForTimeout(300);
+    expect(await gauche()).toBe(depart);
+    await page.locator('[data-panneau="boutique"]').click();
+    await expect.poll(gauche).toBeGreaterThan(depart);
+    await expect(page.locator('[data-panneau="boutique"]')).toHaveAttribute('aria-selected', 'true');
+    await page.locator('[data-panneau="sac"]').click();
+    await expect.poll(gauche).toBeLessThan(depart);
+  });
+});
+
+test.describe('V2-3 / V2-4 / V2-5 — Boutique, Sac, patterns', () => {
+  test('acheter un pattern au Studio le met dans le Sac et en macro ; le jouer paie le bonus', async ({ page }) => {
+    await demarrerV2(page);
+    await donner(page, 1000);
+    await page.locator('[data-rayon="studio"]').click();
+    await page.locator('[data-acheter="pat:devotion"]').click();
+    await expect(page.locator('.case--pleine')).toContainText('Dévotion');
+    await expect(page.locator('.macro')).toContainText('Dévotion');
+
+    // La macro illumine les notes sans les jouer.
+    const avant = await pans(page);
+    await page.locator('.macro').click();
+    await expect(page.locator('.v2-note.is-guide')).toHaveCount(1);
+    expect(await pans(page)).toBe(avant);
+
+    // Jouer D-D-D-D paie le bonus (nombre flottant de pattern).
+    for (let i = 0; i < 4; i++) await page.locator('.v2-note--ding').click({ force: true });
+    await expect(page.locator('.v2-flottant.is-pattern')).toHaveCount(1);
+    expect(await page.evaluate(() => window.PanIdleV2.moteur.etat.patternsReussis)).toBe(1);
+  });
+
+  test('ranger un objet du Sac libère sa case ; un emplacement acheté peut rester vide', async ({ page }) => {
+    await demarrerV2(page);
+    await donner(page, 5000);
+    await page.locator('[data-rayon="music"]').click();
+    await page.locator('[data-acheter="acc:shaker"]').click();
+    await expect(page.locator('.case--pleine')).toHaveCount(1);
+    await page.locator('[data-retirer="0"]').click();
+    await expect(page.locator('.case--pleine')).toHaveCount(0);
+    await expect(page.locator('.objet', { hasText: 'Shaker' })).toBeVisible();
+    await page.locator('[data-rayon="atelier"]').click();
+    await page.locator('[data-acheter="slot:3"]').click();
+    await expect(page.locator('.case--libre')).toHaveCount(3);
+  });
+
+  test('changer de lieu de jeu change le décor et annonce le lieu', async ({ page }) => {
+    await demarrerV2(page);
+    await donner(page, 10_000);
+    await page.locator('.affiche__suivant').click();
+    await expect(page.locator('#decor')).toHaveAttribute('data-lieu', 'metro');
+    await expect(page.locator('.toast--lieu')).toContainText('Station de métro');
+  });
+});
+
+test.describe('V2-7 / V2-8 — Atelier et double histoire', () => {
+  test('la dark factory demande confirmation, renvoie les employés et change l\'ambiance', async ({ page }) => {
+    await demarrerV2(page);
+    await page.evaluate(() => {
+      const m = window.PanIdleV2.moteur;
+      m.etat.pans = 1e12;
+      ['prod:atelier', 'prod:hangar', 'prod:usine'].forEach((c) => m.acheter(c));
+      m.acheter('emp:apprenti');
+      m.acheter('emp:apprenti');
+    });
+    await page.locator('[data-rayon="atelier"]').click();
+    await page.locator('[data-acheter="prod:dark_factory"]').click();
+    await expect(page.locator('#modale-titre')).toContainText('dark factory');
+    await page.locator('#modale-ok').click();
+    await expect(page.locator('#panneau-boutique')).toHaveClass(/theme-dark_factory/);
+    const etat = await page.evaluate(() => window.PanIdleV2.moteur.etat);
+    expect(etat.autoclickers.cnc).toBe(2);
+    expect(Object.values(etat.employes).reduce((a, b) => a + b, 0)).toBe(0);
+  });
+});
+
+test.describe('Mode dev V2', () => {
+  test('?dev affiche le panneau, enregistre la partie et l\'exporte', async ({ page }) => {
+    await page.goto('/v2/?dev');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/v2/?dev');
+    await page.waitForFunction(() => window.PanIdleV2?.devPanel);
+    if (await page.locator('#modale').isVisible()) await page.locator('#modale-ok').click();
+    for (let i = 0; i < 6; i++) await page.locator('.v2-note--ding').click({ force: true });
+    await page.locator('.dev-fab').click();
+    await expect(page.locator('.dev-stat').filter({ has: page.locator('dt', { hasText: /^Frappes$/ }) })).toContainText('6');
+    await page.locator('[data-tab="rentabilite"]').click();
+    await expect(page.locator('.dev-table')).toContainText('Marteau');
+    await page.locator('[data-tab="donnees"]').click();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export="json"]').click()]);
+    const { readFileSync } = await import('node:fs');
+    const data = JSON.parse(readFileSync(await dl.path(), 'utf8'));
+    expect(data.summary.clicks).toBe(6);
+    expect(data.save.version).toBe(2);
+  });
+});

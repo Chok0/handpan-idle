@@ -18,11 +18,18 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
+  '.flac': 'audio/flac',
 };
 
 const server = http.createServer((req, res) => {
   let path = decodeURIComponent(req.url.split('?')[0]);
-  if (path === '/') path = '/index.html';
+  // Un dossier sert son index.html (comme GitHub Pages) : /v2/ → /v2/index.html.
+  if (path.endsWith('/')) path += 'index.html';
   const filePath = normalize(join(ROOT, path));
 
   // Empêche toute sortie de la racine du repo

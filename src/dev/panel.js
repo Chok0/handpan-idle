@@ -5,22 +5,9 @@
 //   Réglages     — courbes de progression modifiables, appliquées tout de suite ou au reset ;
 //   Données      — exports JSON/CSV, historique des parties, nouvelle partie.
 import { formatNumber } from '../engine/economy.js';
-import { DevSession } from './session.js';
-import { listPaybacks, DEFAULT_TAPS_PER_SECOND } from './payback.js';
-import {
-  TUNABLES,
-  FAMILIES,
-  GLOBAL_TUNABLES,
-  KIND_LABELS,
-  applyOverrides,
-  sanitizeOverrides,
-  emptyOverrides,
-  countActiveOverrides,
-  getTunable,
-  TUNING_FORMAT_VERSION,
-} from './tunables.js';
 import { snapshotsToCsv, eventsToCsv, CURVE_FIELDS } from './recorder.js';
-import { DEV_KEYS, writeJson, loadHistory, removeKey } from './storage.js';
+import { writeJson, removeKey } from './storage.js';
+import { adaptateurV1 } from './adaptateur-v1.js';
 
 const TABS = [
   { id: 'partie', label: 'Partie' },
@@ -94,7 +81,7 @@ function loadStylesheet() {
   const link = document.createElement('link');
   link.id = 'dev-css';
   link.rel = 'stylesheet';
-  link.href = 'css/dev.css';
+  link.href = new URL('../../css/dev.css', import.meta.url).href;
   document.head.appendChild(link);
 }
 
@@ -161,15 +148,21 @@ function valueAt(serie, t) {
 // Montage
 // ------------------------------------------------------------------------------------------
 
-export function mountDevPanel({ engine, hooks, offlineReport, overrides: initialOverrides }) {
+/**
+ * @param {object} p
+ * @param {object} [p.adapter] - ce qui dépend de la version du jeu (V1 par défaut) :
+ *   { cles, reglages, frappesParDefaut, creerSession, listPaybacks, historique, etat }
+ */
+export function mountDevPanel({ engine, hooks, offlineReport, overrides: initialOverrides, adapter }) {
+  const A = adapter || adaptateurV1(engine);
   loadStylesheet();
-  let overrides = initialOverrides || emptyOverrides();
-  const session = new DevSession({ engine, hooks, offlineReport, getTuning: () => overrides });
-  window.PanIdleDev = { session, listPaybacks: () => listPaybacks(engine.state) };
+  let overrides = initialOverrides || A.reglages.emptyOverrides();
+  const session = A.creerSession({ hooks, offlineReport, getTuning: () => overrides });
+  window.PanIdleDev = { session, listPaybacks: () => A.listPaybacks({}) };
 
   let activeTab = 'partie';
   let open = false;
-  let tapsPerSecond = DEFAULT_TAPS_PER_SECOND;
+  let tapsPerSecond = A.frappesParDefaut;
   let refreshTimer = null;
 
   const fab = document.createElement('button');
@@ -237,7 +230,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
     if (f.accelerated) badges.push(['accélérée', 'Le temps a été accéléré ou sauté.']);
     if (f.tuningChangedMidRun) badges.push(['réglée en cours', 'Des réglages ont changé pendant la partie.']);
     if (f.cheated) badges.push(['triche', 'Des ♫ ont été ajoutés à la main.']);
-    const n = countActiveOverrides(overrides);
+    const n = A.reglages.countActiveOverrides(overrides);
     if (n) badges.push([`${n} réglage${n > 1 ? 's' : ''}`, 'Réglages actifs (onglet Réglages).']);
     panel.querySelector('[data-badges]').innerHTML = badges.map(([t, title]) => `<span class="dev-badge" title="${esc(title)}">${esc(t)}</span>`).join('');
   }
@@ -255,7 +248,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
   function renderPartie(soft) {
     const sum = session.summary();
     const econ = session.economy();
-    const history = loadHistory();
+    const history = A.historique();
     const prev = history[0] || null;
     const activePct = Math.round(sum.shareActive * 100);
 
@@ -399,7 +392,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
   // -- Onglet Rentabilité -------------------------------------------------------------------
 
   function renderRentabilite(soft) {
-    const rows = listPaybacks(engine.state, { tapsPerSecond });
+    const rows = A.listPaybacks({ tapsPerSecond });
     const gainCell = (r) => {
       const parts = [];
       if (r.deltaIdle) parts.push(`+${esc(num(r.deltaIdle))} /s`);
@@ -431,7 +424,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
       <div class="dev-table-wrap" data-pay>${tableHtml}</div>`;
     body.querySelector('#dev-tps').addEventListener('change', (e) => {
       const v = Number(e.target.value);
-      tapsPerSecond = Number.isFinite(v) && v >= 0 ? v : DEFAULT_TAPS_PER_SECOND;
+      tapsPerSecond = Number.isFinite(v) && v >= 0 ? v : A.frappesParDefaut;
       render({ soft: true });
     });
   }
@@ -439,8 +432,8 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
   // -- Onglet Réglages ----------------------------------------------------------------------
 
   function renderReglages() {
-    const n = countActiveOverrides(overrides);
-    const globalRows = GLOBAL_TUNABLES.map((g) => {
+    const n = A.reglages.countActiveOverrides(overrides);
+    const globalRows = A.reglages.GLOBAL_TUNABLES.map((g) => {
       const v = overrides.global[g.key];
       return `<div class="dev-field ${v !== undefined && v !== g.origin ? 'is-changed' : ''}">
         <label for="dev-g-${g.key}">${esc(g.label)}</label>
@@ -450,7 +443,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
       </div>`;
     }).join('');
 
-    const familyRows = FAMILIES.map((f) => {
+    const familyRows = A.reglages.FAMILIES.map((f) => {
       const v = overrides.families[f.id];
       return `<div class="dev-field ${v !== undefined && v !== 1 ? 'is-changed' : ''}">
         <label for="dev-f-${f.id}">${esc(f.label)}</label>
@@ -459,8 +452,8 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
       </div>`;
     }).join('');
 
-    const groups = FAMILIES.map((f) => {
-      const entries = TUNABLES.filter((e) => e.family === f.id);
+    const groups = A.reglages.FAMILIES.map((f) => {
+      const entries = A.reglages.TUNABLES.filter((e) => e.family === f.id);
       const changed = entries.filter((e) => overrides.items[e.key] !== undefined && overrides.items[e.key] !== e.origin).length;
       return `<details class="dev-group">
         <summary>${esc(f.label)} <span class="dev-muted">${entries.length} valeurs${changed ? ` · ${changed} modifiée${changed > 1 ? 's' : ''}` : ''}</span></summary>
@@ -469,7 +462,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
           const id = `dev-i-${e.key.replace(/[^a-z0-9]/gi, '-')}`;
           return `<div class="dev-field ${v !== undefined && v !== e.origin ? 'is-changed' : ''}">
             <label for="${id}">${esc(e.label)}</label>
-            <span class="dev-origin">${esc(KIND_LABELS[e.kind])} · origine ${esc(num(e.origin))}</span>
+            <span class="dev-origin">${esc(A.reglages.KIND_LABELS[e.kind])} · origine ${esc(num(e.origin))}</span>
             <input id="${id}" class="dev-input" type="number" step="any" min="0" data-item="${esc(e.key)}" placeholder="${esc(e.origin)}" value="${v ?? ''}">
           </div>`;
         }).join('')}
@@ -503,8 +496,8 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
     body.querySelector('[data-apply-now]').addEventListener('click', () => {
       const next = readForm();
       if (!next) return;
-      overrides = applyOverrides(next);
-      writeJson(DEV_KEYS.tuning, overrides);
+      overrides = A.reglages.applyOverrides(next);
+      writeJson(A.cles.tuning, overrides);
       session.noteTuningChange(overrides);
       toast('Réglages appliqués à la partie en cours (marquée « réglée en cours »)');
       renderReglages();
@@ -514,8 +507,8 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
       const next = readForm();
       if (!next) return;
       if (!window.confirm('Archiver la partie en cours et recommencer avec ces réglages ?')) return;
-      const { overrides: clean } = sanitizeOverrides(next);
-      writeJson(DEV_KEYS.tuning, clean);
+      const { overrides: clean } = A.reglages.sanitizeOverrides(next);
+      writeJson(A.cles.tuning, clean);
       restartGame();
     });
     body.querySelector('[data-clear]').addEventListener('click', () => {
@@ -531,9 +524,9 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const { overrides: imported, rejected } = sanitizeOverrides(JSON.parse(await file.text()));
+        const { overrides: imported, rejected } = A.reglages.sanitizeOverrides(JSON.parse(await file.text()));
         overrides = imported;
-        writeJson(DEV_KEYS.tuning, overrides);
+        writeJson(A.cles.tuning, overrides);
         renderReglages();
         toast(`Réglages importés dans le formulaire${rejected.length ? ` (${rejected.length} valeur(s) ignorée(s))` : ''} — appliquez-les`);
       } catch {
@@ -544,7 +537,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
 
   /** Lit le formulaire ; null (et message) si une valeur est invalide. */
   function readForm() {
-    const next = emptyOverrides();
+    const next = A.reglages.emptyOverrides();
     let bad = null;
     body.querySelectorAll('[data-global]').forEach((i) => {
       if (i.value === '') return;
@@ -562,7 +555,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
       if (i.value === '') return;
       const v = Number(i.value);
       if (!Number.isFinite(v) || v < 0) bad = bad || i;
-      else if (v !== getTunable(i.dataset.item)?.origin) next.items[i.dataset.item] = v;
+      else if (v !== A.reglages.getTunable(i.dataset.item)?.origin) next.items[i.dataset.item] = v;
     });
     if (bad) {
       bad.closest('details')?.setAttribute('open', '');
@@ -577,9 +570,9 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
   function withLabels(o) {
     return {
       ...o,
-      version: TUNING_FORMAT_VERSION,
+      version: A.reglages.TUNING_FORMAT_VERSION,
       _lisible: Object.entries(o.items || {}).map(([key, value]) => {
-        const e = getTunable(key);
+        const e = A.reglages.getTunable(key);
         return { key, libelle: e?.label, origine: e?.origin, valeur: value };
       }),
     };
@@ -588,7 +581,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
   // -- Onglet Données -----------------------------------------------------------------------
 
   function renderDonnees() {
-    const history = loadHistory();
+    const history = A.historique();
     body.innerHTML = `
       <section class="dev-section">
         <h3>Exporter la partie en cours</h3>
@@ -609,7 +602,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
             <td>${esc(new Date(h.endedAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }))}</td>
             <td class="num">${esc(duration(h.tGame))}</td><td class="num">${esc(num(h.earned))}</td>
             <td class="num">${Math.round((h.shareActive || 0) * 100)} %</td><td class="num">${h.purchases}</td>
-            <td>${countActiveOverrides(h.tuning) || '—'}</td>
+            <td>${A.reglages.countActiveOverrides(h.tuning) || '—'}</td>
             <td>${esc([h.partial && 'partielle', h.flags?.accelerated && 'accélérée', h.flags?.tuningChangedMidRun && 'réglée en cours', h.flags?.cheated && 'triche'].filter(Boolean).join(', ') || '—')}</td>
           </tr>`).join('')}</tbody></table></div>
           <div class="dev-actions">
@@ -639,7 +632,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
     });
     body.querySelector('[data-clear-history]')?.addEventListener('click', () => {
       if (!window.confirm('Vider tout l\'historique des parties ?')) return;
-      removeKey(DEV_KEYS.history);
+      removeKey(A.cles.history);
       renderDonnees();
     });
     body.querySelector('[data-new-run]').addEventListener('click', () => {
@@ -647,7 +640,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
       restartGame();
     });
     body.querySelector('[data-disable]').addEventListener('click', () => {
-      writeJson(DEV_KEYS.enabled, false);
+      writeJson(A.cles.enabled, false);
       const url = new URL(location.href);
       url.searchParams.delete('dev');
       location.href = url.toString();
@@ -664,8 +657,8 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
         summary: session.summary(),
         tuning: withLabels(overrides),
         run: session.run,
-        history: loadHistory(),
-        save: engine.state,
+        history: A.historique(),
+        save: A.etat(),
       };
       download(`panidle-partie-${s}.json`, 'application/json', JSON.stringify(payload, null, 2));
     } else if (kind === 'snapshots') {
@@ -673,7 +666,7 @@ export function mountDevPanel({ engine, hooks, offlineReport, overrides: initial
     } else if (kind === 'events') {
       download(`panidle-evenements-${s}.csv`, 'text/csv;charset=utf-8', `﻿${eventsToCsv(session.run)}`);
     } else if (kind === 'history') {
-      download(`panidle-historique-${s}.json`, 'application/json', JSON.stringify(loadHistory(), null, 2));
+      download(`panidle-historique-${s}.json`, 'application/json', JSON.stringify(A.historique(), null, 2));
     }
   }
 

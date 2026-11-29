@@ -73,6 +73,27 @@ export const AUTOMATED_PHASES = [
     e2eFiles: ['phase9-marketing.spec.js'],
   },
   {
+    id: 'V2-0/1',
+    title: 'V2 — socle, sauvegarde, migration V1, instrument 10 notes',
+    doneSi: "Les gains du moteur égalent les formules de economie.js ; la partie survit au rechargement ; une partie V1 donne le badge Pionnier sans être effacée ; le pan a 10 notes.",
+    unitFiles: ['v2-moteur.test.js'],
+    e2eFiles: ['v2.spec.js'],
+  },
+  {
+    id: 'V2-2/5',
+    title: 'V2 — panneaux, Boutique, Sac, patterns reconnus au vol',
+    doneSi: 'Un pattern acheté va dans le Sac et en macro ; la macro illumine sans jouer ; jouer D-D-D-D paie le bonus ; taper une note ne fait pas glisser le panneau.',
+    unitFiles: ['v2-moteur.test.js'],
+    e2eFiles: ['v2.spec.js'],
+  },
+  {
+    id: 'V2-éq',
+    title: 'V2 — équilibrage (calendrier, simulation, garde-fous)',
+    doneSi: 'Le joueur de référence tient le calendrier, 25-65 % des gains viennent du jeu, le chemin artisan prend 1,2 à 3 fois plus de temps, le Sac reste un choix.',
+    unitFiles: ['v2-economie.test.js'],
+    e2eFiles: [],
+  },
+  {
     id: 'dev',
     title: 'Outillage : mode dev (données de partie, réglages, rentabilité)',
     doneSi: "Avec ?dev, la partie s'exporte en JSON/CSV et un réglage appliqué au redémarrage change les coûts ; sans ?dev, rien n'est visible.",

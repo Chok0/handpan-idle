@@ -62,13 +62,13 @@ export function resolveDevEnabled(search = typeof location !== 'undefined' ? loc
   return readJson(DEV_KEYS.enabled, false) === true;
 }
 
-export function loadHistory() {
-  const h = readJson(DEV_KEYS.history, []);
+export function loadHistory(keys = DEV_KEYS) {
+  const h = readJson(keys.history, []);
   return Array.isArray(h) ? h : [];
 }
 
-export function pushHistory(summary) {
-  const h = loadHistory();
+export function pushHistory(summary, keys = DEV_KEYS) {
+  const h = loadHistory(keys);
   h.unshift(summary);
-  writeJson(DEV_KEYS.history, h.slice(0, MAX_HISTORY));
+  writeJson(keys.history, h.slice(0, MAX_HISTORY));
 }

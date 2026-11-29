@@ -15,6 +15,9 @@ import { PRIX } from './prix.js';
 
 export const CROISSANCE_PRIX = 1.15;
 
+// Leviers globaux du mode dev (neutres par défaut ; jamais modifiés hors mode dev).
+export const REGLAGE_DEV = { croissancePrix: null, multIdle: 1, multActif: 1 };
+
 /** Prix d'un objet unique : calibré (prix.js) s'il l'a été, sinon la valeur de départ. */
 function prix(cle, depart) {
   return PRIX[cle] ?? depart;
@@ -223,7 +226,7 @@ export const PLAFOND_HORS_LIGNE_S = 12 * 3600;
 // ------------------------------------------------------------------------------------------
 
 export function coutExemplaire(base, possedes) {
-  return Math.ceil(base * Math.pow(CROISSANCE_PRIX, possedes));
+  return Math.ceil(base * Math.pow(REGLAGE_DEV.croissancePrix ?? CROISSANCE_PRIX, possedes));
 }
 
 /** État économique minimal. Le moteur V2 l'étend (pans, réglages…) sans en changer les noms. */
@@ -299,7 +302,7 @@ export function bonusOrchestre(etat, sac = etat.sac) {
 /** Gain d'une frappe libre (♫). */
 export function gainFrappe(etat, { enRythme = false } = {}) {
   const metro = enRythme && etat.sac.includes('metronome') ? METRONOME.bonusEnRythme : 1;
-  return valeurNote(etat) * audience(etat) * (1 + bonusOrchestre(etat)) * metro;
+  return valeurNote(etat) * audience(etat) * (1 + bonusOrchestre(etat)) * metro * REGLAGE_DEV.multActif;
 }
 
 /**
@@ -317,7 +320,7 @@ export function productionIdle(etat) {
   const frappes = AUTOCLICKERS.reduce((s, a) => s + (etat.autoclickers[a.id] || 0) * a.frappesParS, 0);
   const bonusEmployes = EMPLOYES.reduce((s, e) => s + (etat.employes[e.id] || 0) * e.bonus, 0);
   const equip = EQUIPEMENTS.filter((e) => etat.equipements.includes(e.id)).reduce((m, e) => m * e.mult, 1);
-  return frappes * valeurNote(etat) * (1 + bonusEmployes) * equip * LIEUX_PROD[etat.lieuProd].mult * demande(etat);
+  return frappes * valeurNote(etat) * (1 + bonusEmployes) * equip * LIEUX_PROD[etat.lieuProd].mult * demande(etat) * REGLAGE_DEV.multIdle;
 }
 
 /** Pans crédités pour une absence (hors-ligne), au taux du lieu de production. */
