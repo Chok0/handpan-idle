@@ -30,11 +30,12 @@ let cleInstrument = '';
 
 function monterInstrument() {
   const { gamme, tonalite } = moteur.etat.instrument;
-  const cle = `${gamme}|${tonalite}|${moteur.etat.reglages.numeros}`;
+  const { numeros, stylePan } = moteur.etat.reglages;
+  const cle = `${gamme}|${tonalite}|${numeros}|${stylePan}`;
   if (cle === cleInstrument) return;
   cleInstrument = cle;
   const notes = moteur.notes();
-  pan.definirNotes(notes, { numeros: moteur.etat.reglages.numeros });
+  pan.definirNotes(notes, { numeros, style: stylePan });
   audio.prechargerInstrument(notes);
   $('instrument-nom').textContent = nomInstrument(gamme, tonalite, E.TONALITES);
 }
@@ -179,8 +180,9 @@ document.addEventListener('change', (e) => {
   }
   const reg = e.target.closest('[data-reglage]');
   if (reg) {
-    moteur.regler(reg.dataset.reglage, reg.type === 'checkbox' ? reg.checked : Number(reg.value));
-    if (reg.type === 'checkbox') reg.blur();
+    const valeur = reg.type === 'checkbox' ? reg.checked : reg.tagName === 'SELECT' ? reg.value : Number(reg.value);
+    moteur.regler(reg.dataset.reglage, valeur);
+    if (reg.type === 'checkbox' || reg.tagName === 'SELECT') reg.blur();
     apresAction();
   }
 });

@@ -25,7 +25,7 @@ export function creerEtat(maintenant = Date.now()) {
     boostAtelier: { mult: 1, jusqua: 0 },
     succes: [],
     pionnier: false,
-    reglages: { muet: false, volume: 1, volumeOrchestre: 0.6, metronomeAudible: true, numeros: true },
+    reglages: { muet: false, volume: 1, volumeOrchestre: 0.6, metronomeAudible: true, numeros: true, stylePan: 'trait' },
     recit: { introVue: false, lieuxVus: [] },
     derniereSauvegarde: maintenant,
   };

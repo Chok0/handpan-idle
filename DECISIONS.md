@@ -390,6 +390,22 @@ progression avant un reset ».
 - **Serveur de dev** : sert `index.html` pour un dossier (`/v2/` → `/v2/index.html`), comme
   GitHub Pages, et les types MIME des images, polices et sons.
 
+## V2 — le handpan d'après le croquis 04
+
+- **Mesure** : photo redressée (orientation EXIF), mise en niveaux de gris, fond du papier
+  estimé par un flou large et divisé (on garde l'« encre » quelle que soit la lumière). Pour
+  chaque note, des rayons partent d'un centre estimé ; on garde le point de trait le plus
+  éloigné dans une plage autour du rayon attendu, puis on ajuste une ellipse (moindres
+  carrés). Les notes L et BL, dont le contour touche la coque, sont corrigées à la main.
+- **Calque de trait** : alpha = encre normalisée (seuil doux), couleur graphite, tout ce qui
+  sort de la coque effacé, recadré sur le carré de la coque, 1024 px, WebP (≈ 200 Ko). Les
+  coordonnées de `disposition-pan.js` sont exprimées dans ce même carré : dessin et zones de
+  frappe coïncident par construction.
+- **Numérotation** : proposée par taille décroissante (le plus grand champ sonne le plus
+  grave). C'est une hypothèse à confirmer par l'artisan ; `ORDRE_CHAMPS` suffit à la changer.
+- **Lisibilité** : halo clair sous les chiffres (ils croisent le trait) ; sur les fossettes de
+  moins de 16 px, seul le numéro est affiché (le nom de note reste lu par les lecteurs d'écran).
+
 ## Notes de testing (pas des bugs produit)
 
 - **Clics `{ force: true }` sur `.note-group` dans les tests e2e** : la respiration idle

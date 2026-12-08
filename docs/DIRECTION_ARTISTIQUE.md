@@ -111,8 +111,13 @@ pictos au trait les remplacent.
 - **La plaque-enseigne du compteur** (croquis 01-02) : un trapèze en bois ou métal,
   dessiné en 3 morceaux (gauche, centre étirable, droite) pour s'adapter à la longueur du
   nombre.
-- **Le handpan** : il est vectoriel (bronze) et ça marche ; une version peinte (coque + 10
-  notes) est possible mais facultative, car il doit rester parfaitement lisible.
+- **Le handpan** : ✅ fait avec ton croquis 04. Ton trait de crayon est extrait du dessin
+  (papier retiré, trait conservé) et posé sur la coque bronze ; les zones de frappe sont
+  mesurées sur le dessin. Trois styles à comparer en jeu (réglage dans le Sac) : bronze +
+  trait (par défaut), bronze seul, croquis sur papier. Pour le changer : redessiner le pan,
+  le photographier bien à plat, et relancer l'extraction (mêmes étapes, voir DECISIONS.md).
+  Le style « trait » est une bonne piste pour tout le jeu : ton trait de crayon visible sur
+  des aplats de couleur.
 - **Cartes postales de récit** : un cadre pour les petits textes d'arrivée dans un lieu.
 
 ## 4. Mise en place dans le jeu

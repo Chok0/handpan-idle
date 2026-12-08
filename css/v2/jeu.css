@@ -22,6 +22,7 @@
   --bronze-reflet: #f3cf96;
   --bronze-bord: #6e4421;
   --note-texte: #2b1a0c;
+  --papier: #efe8da;
 
   --titre: 'Fraunces', Georgia, serif;
   --corps: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -182,16 +183,29 @@ button { font: inherit; color: inherit; }
 @keyframes ombre { 50% { transform: scale(0.86); opacity: 0.7; } }
 
 .v2-pan__svg { display: block; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45)); overflow: visible; }
-.v2-note { cursor: pointer; outline: none; transition: transform 0.12s ease; transform-box: fill-box; transform-origin: center; }
+.v2-pan__champ { pointer-events: none; }
+.v2-pan__trait { pointer-events: none; mix-blend-mode: multiply; opacity: 0.9; }
+.v2-pan--croquis .v2-pan__trait { opacity: 1; }
+.v2-pan--croquis { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)); }
 .v2-note__fond { fill: url(#v2-note); stroke: var(--bronze-bord); stroke-width: 1.5; }
-.v2-note__creux { fill: rgba(60, 35, 15, 0.28); }
-.v2-note--ding .v2-note__creux { fill: rgba(60, 35, 15, 0.22); }
+.v2-pan--trait .v2-note__fond { stroke: none; opacity: 0.75; }
+.v2-note__creux { fill: rgba(60, 35, 15, 0.26); }
+.v2-pan--trait .v2-note__creux { fill: rgba(60, 35, 15, 0.16); }
+.v2-note { cursor: pointer; outline: none; }
+.v2-note__zone { fill: transparent; stroke: none; pointer-events: all; }
+.v2-note__eclat { fill: rgba(255, 236, 190, 0); transition: fill 0.25s ease; pointer-events: none; }
+.v2-pan--croquis .v2-note__eclat { fill: rgba(242, 180, 90, 0); }
 .v2-note__label { fill: var(--note-texte); font-family: var(--titre); font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.v2-note__sous { fill: rgba(43, 26, 12, 0.7); font-family: var(--chiffres); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.v2-note:focus-visible .v2-note__fond { stroke: #fff; stroke-width: 3; }
-.v2-note.is-frappee { transform: scale(0.93); }
-.v2-note.is-frappee .v2-note__fond { filter: brightness(1.25); }
-.v2-note.is-guide .v2-note__fond { stroke: #fff6c8; stroke-width: 5; filter: drop-shadow(0 0 10px #ffd27a); }
+.v2-note__sous { fill: rgba(43, 26, 12, 0.72); font-family: var(--chiffres); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.v2-pan--croquis .v2-note__label, .v2-pan--croquis .v2-note__sous { fill: #3a3027; }
+/* Un halo clair garde les chiffres lisibles quand ils croisent le trait de crayon. */
+.v2-pan--trait .v2-note__label, .v2-pan--trait .v2-note__sous { paint-order: stroke; stroke: rgba(243, 207, 150, 0.85); stroke-width: 3px; stroke-linejoin: round; }
+.v2-pan--croquis .v2-note__label, .v2-pan--croquis .v2-note__sous { paint-order: stroke; stroke: rgba(239, 232, 218, 0.9); stroke-width: 3px; stroke-linejoin: round; }
+.v2-note:focus-visible .v2-note__zone { stroke: #fff; stroke-width: 3; }
+.v2-note.is-frappee .v2-note__eclat { fill: rgba(255, 236, 190, 0.55); transition: none; }
+.v2-pan--croquis .v2-note.is-frappee .v2-note__eclat { fill: rgba(242, 180, 90, 0.5); }
+.v2-note.is-guide .v2-note__zone { stroke: #fff6c8; stroke-width: 5; filter: drop-shadow(0 0 10px #ffd27a); }
+.v2-note.is-guide .v2-note__eclat { fill: rgba(255, 220, 140, 0.45); }
 .v2-onde { fill: none; stroke: rgba(255, 235, 190, 0.8); stroke-width: 2; animation: onde 0.65s ease-out forwards; pointer-events: none; }
 @keyframes onde { to { transform: scale(2.2); opacity: 0; } }
 .v2-pan__flottants { position: absolute; inset: 0; pointer-events: none; }

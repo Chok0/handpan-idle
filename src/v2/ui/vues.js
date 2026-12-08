@@ -5,6 +5,7 @@ import { SUCCES } from '../../data/v2/recit.js';
 import { getPattern } from '../engine/moteur.js';
 import { getGamme, nomInstrument } from '../engine/instrument.js';
 import { pans, duree, esc } from './format.js';
+import { STYLES_PAN } from './handpan.js';
 
 // -- Icônes (traits simples, 24×24) — placeholders en attendant les pictos dessinés ---------
 const P = {
@@ -222,6 +223,7 @@ export function vueSac(moteur) {
       <h3>Réglages</h3>
       <label class="bascule"><input type="checkbox" data-reglage="muet" ${e.reglages.muet ? 'checked' : ''}> Couper le son</label>
       <label class="bascule"><input type="checkbox" data-reglage="numeros" ${e.reglages.numeros ? 'checked' : ''}> Numéros de tablature sur le handpan</label>
+      <label class="curseur">Handpan <select data-reglage="stylePan">${STYLES_PAN.map((st) => `<option value="${st.id}" ${st.id === e.reglages.stylePan ? 'selected' : ''}>${esc(st.nom)}</option>`).join('')}</select></label>
       <label class="curseur">Orchestre <input type="range" min="0" max="1" step="0.05" value="${e.reglages.volumeOrchestre}" data-reglage="volumeOrchestre"></label>
     </section>
 

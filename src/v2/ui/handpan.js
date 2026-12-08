@@ -1,51 +1,58 @@
-// Handpan V2 : coque bronze (nitrurée), 10 notes — ding, couronne de 8, cyclope —, numéros de
-// tablature, multi-touch, guide lumineux des patterns. La lévitation est en CSS (css/v2).
-import { getTonalPosition } from '../../render/handpan-svg.js';
+// Handpan V2 — dessiné d'après le croquis de l'artisan (src/data/v2/disposition-pan.js) :
+// ding ovale, couronne de 9 notes de tailles différentes. Trois styles :
+//   'trait'   — coque bronze + le TRAIT DE CRAYON de l'artisan par-dessus (par défaut) ;
+//   'bronze'  — coque et notes vectorielles, sans le trait ;
+//   'croquis' — le dessin seul, sur papier.
+// Les zones de frappe sont les ellipses mesurées sur le dessin : trait et frappe coïncident.
+// Multi-touch (un pointeur par doigt), clavier, guide lumineux des patterns. La lévitation
+// est en CSS.
+import { COQUE, champsOrdonnes, IMAGE_TRAIT } from '../../data/v2/disposition-pan.js';
 
-const G = {
-  coque: 0.44,
-  couronne: 0.31,
-  ding: 0.095,
-  note: 0.066,
-  cyclope: 0.05,
-  cyclopeY: 0.175, // au-dessus du ding, dans l'axe — position À CONFIRMER par l'artisan
-};
+export const STYLES_PAN = [
+  { id: 'trait', nom: 'Bronze, trait de crayon' },
+  { id: 'bronze', nom: 'Bronze seul' },
+  { id: 'croquis', nom: 'Croquis sur papier' },
+];
 
+/** Géométrie en pixels pour un pan de `taille` px : [{ x, y, r, ext, int }] (index 0 = ding). */
 export function positionsNotes(taille) {
-  const c = taille / 2;
-  const pos = [{ x: c, y: c, r: taille * G.ding }];
-  for (let i = 0; i < 8; i++) {
-    const p = getTonalPosition(i, 8, taille * G.couronne, c);
-    pos.push({ ...p, r: taille * G.note });
-  }
-  pos.push({ x: c, y: c - taille * G.cyclopeY, r: taille * G.cyclope });
-  return pos;
+  return champsOrdonnes().map((c) => ({
+    id: c.id,
+    x: c.ext.x * taille,
+    y: c.ext.y * taille,
+    r: ((c.ext.rx + c.ext.ry) / 2) * taille,
+    ext: { x: c.ext.x * taille, y: c.ext.y * taille, rx: c.ext.rx * taille, ry: c.ext.ry * taille },
+    int: { x: c.int.x * taille, y: c.int.y * taille, rx: c.int.rx * taille, ry: c.int.ry * taille },
+  }));
 }
 
 export class HandpanV2 {
-  constructor(conteneur, { surFrappe } = {}) {
+  constructor(conteneur, { surFrappe, base = '../' } = {}) {
     this.el = conteneur;
     this.surFrappe = surFrappe;
+    this.base = base;
     this.notes = [];
     this.taille = 360;
     this.numeros = true;
+    this.style = 'trait';
     this._guide = [];
+    const frapper = (g) => {
+      const index = Number(g.dataset.index);
+      this.retour(index);
+      this.surFrappe?.(index);
+    };
     this._onDown = (e) => {
       const g = e.target.closest('.v2-note');
       if (!g) return;
       e.preventDefault();
-      const index = Number(g.dataset.index);
-      this.retour(index);
-      this.surFrappe?.(index);
+      frapper(g);
     };
     this._onKey = (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       const g = e.target.closest('.v2-note');
       if (!g) return;
       e.preventDefault();
-      const index = Number(g.dataset.index);
-      this.retour(index);
-      this.surFrappe?.(index);
+      frapper(g);
     };
     if (typeof ResizeObserver !== 'undefined') {
       this._ro = new ResizeObserver(() => {
@@ -66,22 +73,27 @@ export class HandpanV2 {
     return Math.max(240, Math.min(460, Math.floor(Math.min(w, h || w))));
   }
 
-  definirNotes(notes, { numeros = true } = {}) {
+  definirNotes(notes, { numeros = true, style = 'trait' } = {}) {
     this.notes = notes;
     this.numeros = numeros;
+    this.style = STYLES_PAN.some((s) => s.id === style) ? style : 'trait';
     this.taille = this._tailleDispo();
     this.dessiner();
   }
 
   dessiner() {
     const t = this.taille;
-    const c = t / 2;
     const pos = positionsNotes(t);
     this.pos = pos;
+    const coque = { x: COQUE.x * t, y: COQUE.y * t, rx: COQUE.rx * t, ry: COQUE.ry * t };
+    const papier = this.style === 'croquis';
+    const avecTrait = this.style !== 'bronze';
+    const ell = (e, attrs) => `<ellipse cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" ${attrs}/>`;
+
     this.el.innerHTML = `
-      <svg class="v2-pan__svg" viewBox="0 0 ${t} ${t}" width="${t}" height="${t}" role="group" aria-label="Handpan, 10 notes">
+      <svg class="v2-pan__svg v2-pan--${this.style}" viewBox="0 0 ${t} ${t}" width="${t}" height="${t}" role="group" aria-label="Handpan, 10 notes">
         <defs>
-          <radialGradient id="v2-coque" cx="38%" cy="32%" r="75%">
+          <radialGradient id="v2-coque" cx="40%" cy="34%" r="75%">
             <stop offset="0%" stop-color="var(--bronze-clair)"/>
             <stop offset="55%" stop-color="var(--bronze)"/>
             <stop offset="100%" stop-color="var(--bronze-sombre)"/>
@@ -91,19 +103,23 @@ export class HandpanV2 {
             <stop offset="100%" stop-color="var(--bronze)"/>
           </radialGradient>
         </defs>
-        <circle cx="${c}" cy="${c}" r="${t * G.coque}" fill="url(#v2-coque)"/>
-        <circle cx="${c}" cy="${c}" r="${t * G.coque - 2}" fill="none" stroke="var(--bronze-bord)" stroke-width="2"/>
+        ${ell(coque, `class="v2-pan__coque" fill="${papier ? 'var(--papier)' : 'url(#v2-coque)'}"`)}
+        ${papier ? '' : pos.map((p) => `<g class="v2-pan__champ">${ell(p.ext, 'class="v2-note__fond"')}${ell(p.int, 'class="v2-note__creux"')}</g>`).join('')}
+        ${avecTrait ? `<image class="v2-pan__trait" href="${this.base}${IMAGE_TRAIT}" x="0" y="0" width="${t}" height="${t}" preserveAspectRatio="none"/>` : ''}
         <g class="v2-pan__ondes"></g>
         ${pos.map((p, i) => {
           const n = this.notes[i];
           const label = n ? (this.numeros ? n.position : n.nom.replace('#', '♯')) : '';
-          const sous = n && this.numeros ? n.nom.replace('#', '♯') : '';
-          return `<g class="v2-note${i === 9 ? ' v2-note--cyclope' : ''}${i === 0 ? ' v2-note--ding' : ''}" data-index="${i}"
+          // Fossette trop petite pour deux lignes : le numéro seul (le nom de note reste dans l'aria-label).
+          const petite = Math.min(p.int.rx, p.int.ry) < 16;
+          const sous = n && this.numeros && !petite ? n.nom.replace('#', '♯') : '';
+          const taillePolice = Math.max(11, Math.min(p.int.rx, p.int.ry) * (i === 0 ? 0.55 : 0.85));
+          return `<g class="v2-note${i === 0 ? ' v2-note--ding' : ''}" data-index="${i}" data-champ="${p.id}"
               tabindex="0" role="button" aria-label="Note ${n ? `${n.position}, ${n.nom}` : i}">
-            <ellipse cx="${p.x}" cy="${p.y}" rx="${p.r}" ry="${p.r * 0.92}" class="v2-note__fond"/>
-            <ellipse cx="${p.x}" cy="${p.y}" rx="${p.r * 0.62}" ry="${p.r * 0.56}" class="v2-note__creux"/>
-            <text x="${p.x}" y="${p.y - (sous ? t * 0.008 : 0)}" class="v2-note__label" font-size="${Math.max(11, t * (i === 9 ? 0.03 : 0.04))}">${label}</text>
-            ${sous ? `<text x="${p.x}" y="${p.y + t * 0.03}" class="v2-note__sous" font-size="${Math.max(8, t * 0.022)}">${sous}</text>` : ''}
+            ${ell(p.ext, 'class="v2-note__zone"')}
+            ${ell(p.int, 'class="v2-note__eclat"')}
+            <text x="${p.int.x}" y="${p.int.y - (sous ? taillePolice * 0.2 : 0)}" class="v2-note__label" font-size="${taillePolice}">${label}</text>
+            ${sous ? `<text x="${p.int.x}" y="${p.int.y + taillePolice * 0.62}" class="v2-note__sous" font-size="${Math.max(8, taillePolice * 0.48)}">${sous}</text>` : ''}
           </g>`;
         }).join('')}
       </svg>
@@ -113,7 +129,7 @@ export class HandpanV2 {
     svg.addEventListener('keydown', this._onKey);
   }
 
-  /** Retour visuel d'une frappe : la note s'enfonce, une onde part. */
+  /** Retour visuel d'une frappe : le champ s'éclaire, une onde part. */
   retour(index, { fort = false } = {}) {
     const g = this.el.querySelector(`.v2-note[data-index="${index}"]`);
     if (!g) return;
@@ -124,12 +140,13 @@ export class HandpanV2 {
     setTimeout(() => g.classList.remove('is-frappee', 'is-fort'), 380);
     const p = this.pos[index];
     const ondes = this.el.querySelector('.v2-pan__ondes');
-    const onde = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    onde.setAttribute('cx', p.x);
-    onde.setAttribute('cy', p.y);
-    onde.setAttribute('r', p.r);
+    const onde = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+    onde.setAttribute('cx', p.ext.x);
+    onde.setAttribute('cy', p.ext.y);
+    onde.setAttribute('rx', p.ext.rx);
+    onde.setAttribute('ry', p.ext.ry);
     onde.setAttribute('class', 'v2-onde');
-    onde.style.transformOrigin = `${p.x}px ${p.y}px`;
+    onde.style.transformOrigin = `${p.ext.x}px ${p.ext.y}px`;
     ondes.appendChild(onde);
     setTimeout(() => onde.remove(), 700);
   }
@@ -143,7 +160,7 @@ export class HandpanV2 {
     d.className = `v2-flottant ${classe}`;
     d.textContent = texte;
     d.style.left = `${(p.x / this.taille) * 100}%`;
-    d.style.top = `${(p.y / this.taille) * 100}%`;
+    d.style.top = `${((p.y - p.ext.ry) / this.taille) * 100}%`;
     couche.appendChild(d);
     setTimeout(() => d.remove(), 1400);
   }
