@@ -15,7 +15,8 @@
 | `docs/croquis/01-ecran-jeu.jpg` | Écran de jeu et panneau d'équipement (le Sac) |
 | `docs/croquis/02-boutique.jpg` | Boutique, 4 rayons |
 | `docs/croquis/03-decor-rue.jpg` | Décor de jeu n° 1 : la rue sale (mur de briques, trottoir, plaque d'égout) |
-| `docs/croquis/04-handpan.jpg` | **Le handpan du jeu** : ding ovale et couronne de 9 notes de tailles différentes |
+| `docs/croquis/04-handpan.jpg` | Le handpan au crayon : ding ovale et couronne de 9 notes de tailles différentes |
+| `docs/assets-sources/pan/handpan-*.svg` | **Le handpan du jeu**, illustré par l'artisan, en trois finitions (nitruré, ember, inox) |
 
 | Fichier | Rôle |
 |---|---|
@@ -38,7 +39,7 @@
 5. Un pattern est un geste (`D-1-D-2`), reconnu au vol quand on le joue ; il a un temps de
    recharge, d'où l'envie de jongler entre plusieurs.
 6. Les bons patterns sur le bon instrument rejouent un morceau connu : c'est la quête de fin.
-7. Tous les instruments ont 10 notes : le ding et une couronne de 9, dessinés d'après le croquis de l'artisan.
+7. Tous les instruments ont 10 notes : le ding et une couronne de 9 — le handpan du jeu est l'illustration de l'artisan.
 8. L'économie est chiffrée et simulée : pour le joueur de référence, tout le contenu tient en
    ~12 h de jeu, dont ~60 % des gains viennent du jeu actif ; le chemin artisan prend ×1,9.
 9. On règle le rythme en changeant des dates dans un calendrier ; un script recalcule les prix.
@@ -428,13 +429,15 @@ récompense du joueur qui joue.
 
 - Tous les instruments ont 10 notes (exigences PANArt). Notes supplémentaires : extension
   future.
-- **Disposition — d'après le croquis 04 de l'artisan** : un ding ovale au centre et une
+- **Disposition et rendu — l'illustration de l'artisan** : un ding ovale au centre et une
   couronne de **9** notes de tailles différentes (pas de note au-dessus du ding, contrairement
-  à ma première proposition). Positions et tailles sont **mesurées sur le dessin**
-  (`src/data/v2/disposition-pan.js`) et le **trait de crayon de l'artisan** est posé sur la
-  coque bronze dans le jeu (`ressources/v2/pan/croquis-traits.webp`) : le dessin et les zones
-  de frappe coïncident. Trois styles au choix dans le Sac (bronze + trait, bronze seul,
-  croquis sur papier), le premier par défaut.
+  à ma première proposition). Le jeu affiche l'illustration SVG de l'artisan
+  (`docs/assets-sources/pan/`), en trois finitions au choix dans le Sac : **nitruré** (par
+  défaut), **ember**, **inox**. Les zones de frappe sont lues dans le SVG lui-même (les
+  contours de chaque champ et de chaque fossette) : dessin et frappe coïncident. Après une
+  retouche dans Inkscape, `npm run v2:pan` régénère géométrie et images.
+- Le premier essai (le trait de crayon du croquis 04 posé sur un bronze vectoriel) a été jugé
+  peu satisfaisant par l'artisan et remplacé par cette illustration.
 - Pourquoi : un pattern est un geste, une **disposition unique** donne sa valeur à la mémoire
   du geste ; plus de notes = difficulté sans intérêt ; la Conception se réduit à gamme ×
   tonalité.
@@ -446,7 +449,7 @@ récompense du joueur qui joue.
 - **Numérotation (proposition, à confirmer)** : du plus grand champ (le plus grave) au plus
   petit — 1 en bas à gauche, 2 à gauche, 3 en haut à gauche, 4 en bas, 5 en haut, 6 en bas à
   droite, 7 à droite en bas, 8 en haut à droite, 9 à droite. Une seule ligne à changer
-  (`ORDRE_CHAMPS`) pour renuméroter tout le jeu.
+  (`ORDRE_CHAMPS`, dans `src/data/v2/numerotation-pan.js`) pour renuméroter tout le jeu.
 - **Ouvert** : où est la « cyclope » sur ce dessin ? Si c'est l'une des 9 notes de la
   couronne, laquelle (pour la numéroter en conséquence) ?
 
@@ -612,3 +615,6 @@ améliorations de savoir-faire, prestige, PWA / app.
   documentée.
 - **2026-12-08** — Croquis 04 : le handpan du jeu (ding ovale + couronne de 9). Disposition
   mesurée sur le dessin, trait de crayon de l'artisan intégré au rendu, trois styles.
+- **2026-12-08** — L'artisan fournit une illustration SVG du handpan en trois finitions
+  (nitruré, ember, inox) : elle devient le handpan du jeu (géométrie lue dans le SVG, images
+  pré-rendues, papier gardé sous la coque pour que l'aquarelle reste opaque).

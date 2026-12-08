@@ -16,9 +16,9 @@ test.describe('V2-0 / V2-1 — Socle et instrument', () => {
   test('le handpan a 10 notes, une frappe rapporte, la partie survit au rechargement', async ({ page }) => {
     await demarrerV2(page);
     await expect(page.locator('.v2-note')).toHaveCount(10);
-    // Disposition du croquis 04 : ding + couronne de 9, trait de crayon de l'artisan par-dessus.
+    // Le handpan illustré par l'artisan : image de la finition + 10 zones calées sur ses champs.
     await expect(page.locator('.v2-note[data-champ]')).toHaveCount(10);
-    await expect(page.locator('.v2-pan__trait')).toHaveCount(1);
+    await expect(page.locator('.v2-pan__image')).toHaveAttribute('href', /handpan-nitrure\.webp$/);
     await page.locator('.v2-note--ding').click({ force: true });
     await expect.poll(() => pans(page)).toBeGreaterThan(0);
     const avant = await pans(page);

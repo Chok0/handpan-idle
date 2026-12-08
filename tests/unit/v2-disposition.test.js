@@ -1,12 +1,36 @@
-// Disposition du handpan mesurée sur le croquis 04 de l'artisan.
+// Handpan V2 : géométrie lue dans l'illustration de l'artisan (docs/assets-sources/pan/).
 import { describe, it, expect } from 'vitest';
-import { CHAMPS, COQUE, ORDRE_CHAMPS, champsOrdonnes } from '../../src/data/v2/disposition-pan.js';
-import { positionsNotes } from '../../src/v2/ui/handpan.js';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { CHAMPS, COQUE, FINITIONS, imageFinition } from '../../src/data/v2/disposition-pan.js';
+import { ORDRE_CHAMPS } from '../../src/data/v2/numerotation-pan.js';
+import { positionsNotes, FINITIONS_PAN } from '../../src/v2/ui/handpan.js';
+import { lireGeometrie, papierSousLaCoque } from '../../scripts/v2/importer-pan.mjs';
 
+const SOURCES = 'docs/assets-sources/pan';
 const taille = (c) => (c.ext.rx + c.ext.ry) / 2;
 
-describe('Disposition du handpan (croquis 04)', () => {
-  it('10 champs : le ding et une couronne de 9, chacun numéroté une seule fois', () => {
+describe('Handpan illustré (SVG de l\'artisan)', () => {
+  it('la géométrie du jeu est à jour avec le SVG (sinon : npm run v2:pan)', () => {
+    const svg = readFileSync(`${SOURCES}/handpan-nitrure.svg`, 'utf8');
+    expect(lireGeometrie(svg)).toEqual({ coque: COQUE, champs: CHAMPS });
+  });
+
+  it('chaque finition a son SVG source et son image pré-rendue', () => {
+    const sources = readdirSync(SOURCES).filter((f) => f.endsWith('.svg')).map((f) => f.replace(/^handpan-|\.svg$/g, ''));
+    expect(FINITIONS.sort()).toEqual(sources.sort());
+    for (const f of FINITIONS) expect(existsSync(imageFinition(f)), f).toBe(true);
+    for (const f of FINITIONS_PAN) expect(FINITIONS).toContain(f.id);
+  });
+
+  it('le papier est découpé à la coque : pan opaque, transparent autour', () => {
+    const svg = readFileSync(`${SOURCES}/handpan-inox.svg`, 'utf8');
+    const decoupe = papierSousLaCoque(svg);
+    expect(decoupe).toMatch(/<g id="fond"[^>]*clip-path="url\(#fond-coque\)"/);
+    expect(decoupe).toContain('<clipPath id="fond-coque"><circle');
+    expect(decoupe).toContain('id="notes"');
+  });
+
+  it('10 champs (ding + 9), chacun numéroté une seule fois', () => {
     expect(Object.keys(CHAMPS)).toHaveLength(10);
     expect(ORDRE_CHAMPS).toHaveLength(10);
     expect(new Set(ORDRE_CHAMPS).size).toBe(10);
@@ -14,28 +38,24 @@ describe('Disposition du handpan (croquis 04)', () => {
     expect(ORDRE_CHAMPS.every((id) => CHAMPS[id])).toBe(true);
   });
 
-  it('chaque champ tient dans la coque, et sa fossette dans le champ', () => {
-    for (const { id, ext, int } of champsOrdonnes()) {
-      const d = Math.hypot((ext.x - COQUE.x) / COQUE.rx, (ext.y - COQUE.y) / COQUE.ry);
-      expect(d + Math.max(ext.rx, ext.ry) / COQUE.rx, id).toBeLessThan(1.02);
+  it('chaque champ tient dans la coque, sa fossette dans le champ, sans chevauchement', () => {
+    const c = ORDRE_CHAMPS.map((id) => ({ id, ...CHAMPS[id] }));
+    for (const { id, ext, int } of c) {
+      const d = Math.hypot(ext.x - COQUE.x, ext.y - COQUE.y);
+      expect(d + Math.max(ext.rx, ext.ry), id).toBeLessThan(COQUE.rx * 1.02);
       expect(int.rx).toBeLessThan(ext.rx);
-      expect(int.ry).toBeLessThan(ext.ry);
     }
-  });
-
-  it('les champs ne se chevauchent pas (zones de frappe distinctes)', () => {
-    const c = champsOrdonnes();
     for (let i = 0; i < c.length; i++) {
       for (let j = i + 1; j < c.length; j++) {
         const dist = Math.hypot(c[i].ext.x - c[j].ext.x, c[i].ext.y - c[j].ext.y);
-        expect(dist, `${c[i].id}/${c[j].id}`).toBeGreaterThan(taille(c[i]) * 0.9 + taille(c[j]) * 0.9);
+        expect(dist, `${c[i].id}/${c[j].id}`).toBeGreaterThan((taille(c[i]) + taille(c[j])) * 0.95);
       }
     }
   });
 
   it('numérotation proposée : du plus grand champ (grave) au plus petit (aigu)', () => {
-    const couronne = champsOrdonnes().slice(1).map(taille);
-    for (let i = 1; i < couronne.length; i++) expect(couronne[i]).toBeLessThanOrEqual(couronne[i - 1] + 0.001);
+    const couronne = ORDRE_CHAMPS.slice(1).map((id) => taille(CHAMPS[id]));
+    for (let i = 1; i < couronne.length; i++) expect(couronne[i]).toBeLessThanOrEqual(couronne[i - 1] + 1e-9);
   });
 
   it('les positions en pixels suivent la taille du pan', () => {

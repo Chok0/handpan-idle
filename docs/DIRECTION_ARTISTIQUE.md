@@ -111,13 +111,13 @@ pictos au trait les remplacent.
 - **La plaque-enseigne du compteur** (croquis 01-02) : un trapèze en bois ou métal,
   dessiné en 3 morceaux (gauche, centre étirable, droite) pour s'adapter à la longueur du
   nombre.
-- **Le handpan** : ✅ fait avec ton croquis 04. Ton trait de crayon est extrait du dessin
-  (papier retiré, trait conservé) et posé sur la coque bronze ; les zones de frappe sont
-  mesurées sur le dessin. Trois styles à comparer en jeu (réglage dans le Sac) : bronze +
-  trait (par défaut), bronze seul, croquis sur papier. Pour le changer : redessiner le pan,
-  le photographier bien à plat, et relancer l'extraction (mêmes étapes, voir DECISIONS.md).
-  Le style « trait » est une bonne piste pour tout le jeu : ton trait de crayon visible sur
-  des aplats de couleur.
+- **Le handpan** : ✅ c'est ton illustration (`docs/assets-sources/pan/handpan-*.svg`), en
+  trois finitions au choix dans le Sac (nitruré par défaut, ember, inox). Pour la retoucher :
+  modifier le SVG dans Inkscape en gardant les identifiants des calques et des notes, puis
+  `npm run v2:pan` (géométrie des zones de frappe + images du jeu régénérées). Une nouvelle
+  finition = un nouveau fichier `handpan-<nom>.svg`. Son style (aquarelle sur papier, texture
+  de tôle, hachures du métal) est une excellente référence pour le reste du jeu : décors,
+  ateliers et icônes dans la même matière.
 - **Cartes postales de récit** : un cadre pour les petits textes d'arrivée dans un lieu.
 
 ## 4. Mise en place dans le jeu

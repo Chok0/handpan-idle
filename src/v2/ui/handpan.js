@@ -1,29 +1,26 @@
-// Handpan V2 — dessiné d'après le croquis de l'artisan (src/data/v2/disposition-pan.js) :
-// ding ovale, couronne de 9 notes de tailles différentes. Trois styles :
-//   'trait'   — coque bronze + le TRAIT DE CRAYON de l'artisan par-dessus (par défaut) ;
-//   'bronze'  — coque et notes vectorielles, sans le trait ;
-//   'croquis' — le dessin seul, sur papier.
-// Les zones de frappe sont les ellipses mesurées sur le dessin : trait et frappe coïncident.
-// Multi-touch (un pointeur par doigt), clavier, guide lumineux des patterns. La lévitation
-// est en CSS.
-import { COQUE, champsOrdonnes, IMAGE_TRAIT } from '../../data/v2/disposition-pan.js';
+// Handpan V2 — l'illustration de l'artisan (docs/assets-sources/pan/handpan-<finition>.svg),
+// pré-rendue en image, avec par-dessus des zones de frappe exactement calées sur les champs
+// du dessin (src/data/v2/disposition-pan.js, généré depuis le SVG par `npm run v2:pan`).
+// Trois finitions : nitruré, ember, inox. Multi-touch (un pointeur par doigt), clavier, guide
+// lumineux des patterns. La lévitation est en CSS.
+import { COQUE, CHAMPS, imageFinition } from '../../data/v2/disposition-pan.js';
+import { ORDRE_CHAMPS } from '../../data/v2/numerotation-pan.js';
 
-export const STYLES_PAN = [
-  { id: 'trait', nom: 'Bronze, trait de crayon' },
-  { id: 'bronze', nom: 'Bronze seul' },
-  { id: 'croquis', nom: 'Croquis sur papier' },
+export const FINITIONS_PAN = [
+  { id: 'nitrure', nom: 'Nitruré' },
+  { id: 'ember', nom: 'Ember' },
+  { id: 'inox', nom: 'Inox' },
 ];
+export const FINITION_DEFAUT = 'nitrure';
 
-/** Géométrie en pixels pour un pan de `taille` px : [{ x, y, r, ext, int }] (index 0 = ding). */
+/** Géométrie en pixels pour un pan de `taille` px, dans l'ordre musical (index 0 = ding). */
 export function positionsNotes(taille) {
-  return champsOrdonnes().map((c) => ({
-    id: c.id,
-    x: c.ext.x * taille,
-    y: c.ext.y * taille,
-    r: ((c.ext.rx + c.ext.ry) / 2) * taille,
-    ext: { x: c.ext.x * taille, y: c.ext.y * taille, rx: c.ext.rx * taille, ry: c.ext.ry * taille },
-    int: { x: c.int.x * taille, y: c.int.y * taille, rx: c.int.rx * taille, ry: c.int.ry * taille },
-  }));
+  return ORDRE_CHAMPS.map((id) => {
+    const c = CHAMPS[id];
+    const px = (e) => ({ x: e.x * taille, y: e.y * taille, rx: e.rx * taille, ry: e.ry * taille });
+    const ext = px(c.ext);
+    return { id, rot: c.rot, x: ext.x, y: ext.y, r: (ext.rx + ext.ry) / 2, ext, int: px(c.int) };
+  });
 }
 
 export class HandpanV2 {
@@ -34,7 +31,7 @@ export class HandpanV2 {
     this.notes = [];
     this.taille = 360;
     this.numeros = true;
-    this.style = 'trait';
+    this.finition = FINITION_DEFAUT;
     this._guide = [];
     const frapper = (g) => {
       const index = Number(g.dataset.index);
@@ -73,10 +70,10 @@ export class HandpanV2 {
     return Math.max(240, Math.min(460, Math.floor(Math.min(w, h || w))));
   }
 
-  definirNotes(notes, { numeros = true, style = 'trait' } = {}) {
+  definirNotes(notes, { numeros = true, finition = FINITION_DEFAUT } = {}) {
     this.notes = notes;
     this.numeros = numeros;
-    this.style = STYLES_PAN.some((s) => s.id === style) ? style : 'trait';
+    this.finition = FINITIONS_PAN.some((f) => f.id === finition) ? finition : FINITION_DEFAUT;
     this.taille = this._tailleDispo();
     this.dessiner();
   }
@@ -85,41 +82,26 @@ export class HandpanV2 {
     const t = this.taille;
     const pos = positionsNotes(t);
     this.pos = pos;
-    const coque = { x: COQUE.x * t, y: COQUE.y * t, rx: COQUE.rx * t, ry: COQUE.ry * t };
-    const papier = this.style === 'croquis';
-    const avecTrait = this.style !== 'bronze';
-    const ell = (e, attrs) => `<ellipse cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" ${attrs}/>`;
+    const coque = { x: COQUE.x * t, y: COQUE.y * t, r: COQUE.rx * t };
+    const ell = (e, rot, attrs) => `<ellipse cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" transform="rotate(${rot} ${e.x} ${e.y})" ${attrs}/>`;
 
     this.el.innerHTML = `
-      <svg class="v2-pan__svg v2-pan--${this.style}" viewBox="0 0 ${t} ${t}" width="${t}" height="${t}" role="group" aria-label="Handpan, 10 notes">
-        <defs>
-          <radialGradient id="v2-coque" cx="40%" cy="34%" r="75%">
-            <stop offset="0%" stop-color="var(--bronze-clair)"/>
-            <stop offset="55%" stop-color="var(--bronze)"/>
-            <stop offset="100%" stop-color="var(--bronze-sombre)"/>
-          </radialGradient>
-          <radialGradient id="v2-note" cx="40%" cy="35%" r="70%">
-            <stop offset="0%" stop-color="var(--bronze-reflet)"/>
-            <stop offset="100%" stop-color="var(--bronze)"/>
-          </radialGradient>
-        </defs>
-        ${ell(coque, `class="v2-pan__coque" fill="${papier ? 'var(--papier)' : 'url(#v2-coque)'}"`)}
-        ${papier ? '' : pos.map((p) => `<g class="v2-pan__champ">${ell(p.ext, 'class="v2-note__fond"')}${ell(p.int, 'class="v2-note__creux"')}</g>`).join('')}
-        ${avecTrait ? `<image class="v2-pan__trait" href="${this.base}${IMAGE_TRAIT}" x="0" y="0" width="${t}" height="${t}" preserveAspectRatio="none"/>` : ''}
+      <svg class="v2-pan__svg v2-pan--${this.finition}" viewBox="0 0 ${t} ${t}" width="${t}" height="${t}" role="group" aria-label="Handpan ${this.finition}, 10 notes">
+        <circle class="v2-pan__ombre-coque" cx="${coque.x}" cy="${coque.y}" r="${coque.r}"/>
+        <image class="v2-pan__image" href="${this.base}${imageFinition(this.finition)}" x="0" y="0" width="${t}" height="${t}"/>
         <g class="v2-pan__ondes"></g>
         ${pos.map((p, i) => {
           const n = this.notes[i];
+          const petite = Math.min(p.int.rx, p.int.ry) < 16; // trop petit pour deux lignes
           const label = n ? (this.numeros ? n.position : n.nom.replace('#', '♯')) : '';
-          // Fossette trop petite pour deux lignes : le numéro seul (le nom de note reste dans l'aria-label).
-          const petite = Math.min(p.int.rx, p.int.ry) < 16;
           const sous = n && this.numeros && !petite ? n.nom.replace('#', '♯') : '';
-          const taillePolice = Math.max(11, Math.min(p.int.rx, p.int.ry) * (i === 0 ? 0.55 : 0.85));
+          const police = Math.max(11, Math.min(p.int.rx, p.int.ry) * (i === 0 ? 0.55 : 0.85));
           return `<g class="v2-note${i === 0 ? ' v2-note--ding' : ''}" data-index="${i}" data-champ="${p.id}"
               tabindex="0" role="button" aria-label="Note ${n ? `${n.position}, ${n.nom}` : i}">
-            ${ell(p.ext, 'class="v2-note__zone"')}
-            ${ell(p.int, 'class="v2-note__eclat"')}
-            <text x="${p.int.x}" y="${p.int.y - (sous ? taillePolice * 0.2 : 0)}" class="v2-note__label" font-size="${taillePolice}">${label}</text>
-            ${sous ? `<text x="${p.int.x}" y="${p.int.y + taillePolice * 0.62}" class="v2-note__sous" font-size="${Math.max(8, taillePolice * 0.48)}">${sous}</text>` : ''}
+            ${ell(p.ext, p.rot, 'class="v2-note__zone"')}
+            ${ell(p.int, p.rot, 'class="v2-note__eclat"')}
+            <text x="${p.int.x}" y="${p.int.y - (sous ? police * 0.2 : 0)}" class="v2-note__label" font-size="${police}">${label}</text>
+            ${sous ? `<text x="${p.int.x}" y="${p.int.y + police * 0.62}" class="v2-note__sous" font-size="${Math.max(8, police * 0.48)}">${sous}</text>` : ''}
           </g>`;
         }).join('')}
       </svg>

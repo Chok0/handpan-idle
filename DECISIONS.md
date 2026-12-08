@@ -390,7 +390,23 @@ progression avant un reset ».
 - **Serveur de dev** : sert `index.html` pour un dossier (`/v2/` → `/v2/index.html`), comme
   GitHub Pages, et les types MIME des images, polices et sons.
 
-## V2 — le handpan d'après le croquis 04
+## V2 — le handpan illustré (SVG de l'artisan, trois finitions)
+
+- **Remplace l'essai « trait de crayon »** (section suivante), jugé peu satisfaisant.
+- **Géométrie lue dans le SVG**, pas mesurée sur une image : les `clipPath` c1…c10 décrivent
+  exactement le contour de chaque champ et de sa fossette (centre, rayons, rotation). Le
+  script `scripts/v2/importer-pan.mjs` les écrit dans `src/data/v2/disposition-pan.js` ; un
+  test vérifie que ce fichier est à jour avec le SVG.
+- **Images pré-rendues** (WebP 920 px, une par finition, seule la finition choisie se charge) :
+  le SVG fait 360 Ko avec ~1 000 hachures et des filtres de turbulence, trop lourd à
+  re-filtrer à chaque image sur mobile pendant la lévitation.
+- **Le papier est gardé sous la coque** : l'aquarelle est faite de pigments translucides posés
+  sur le papier ; sans lui, le décor se voyait à travers le pan. Le calque « Fond papier » est
+  découpé à la coque (+ 9 px de rebord) : opaque dedans, transparent autour.
+- **Numérotation** : les `note-1…9` du SVG suivent l'ordre de lecture du dessin ; l'ordre
+  musical est dans `numerotation-pan.js` (édité à la main, proposé par taille décroissante).
+
+## V2 — premier essai : le handpan d'après le croquis 04 (remplacé)
 
 - **Mesure** : photo redressée (orientation EXIF), mise en niveaux de gris, fond du papier
   estimé par un flou large et divisé (on garde l'« encre » quelle que soit la lumière). Pour

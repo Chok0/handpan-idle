@@ -35,7 +35,7 @@ function monterInstrument() {
   if (cle === cleInstrument) return;
   cleInstrument = cle;
   const notes = moteur.notes();
-  pan.definirNotes(notes, { numeros, style: stylePan });
+  pan.definirNotes(notes, { numeros, finition: stylePan });
   audio.prechargerInstrument(notes);
   $('instrument-nom').textContent = nomInstrument(gamme, tonalite, E.TONALITES);
 }

@@ -20,6 +20,8 @@ fonctionne aussi en V2 : `/v2/?dev`.
   page `v2/index.html`, styles `css/v2/jeu.css`.
 - Données : `src/data/v2/` (économie, calendrier, prix calibrés, récits).
 - Graphismes à produire : `docs/DIRECTION_ARTISTIQUE.md`.
+- Handpan : l'illustration de l'artisan (`docs/assets-sources/pan/handpan-*.svg`) ; après une
+  retouche, `npm run v2:pan` régénère la géométrie des zones de frappe et les images du jeu.
 
 ## Mode dev (équilibrage)
 
