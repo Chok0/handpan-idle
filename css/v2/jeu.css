@@ -150,9 +150,19 @@ button { font: inherit; color: inherit; }
 @keyframes d-aurore { 0% { transform: translateX(-4%) skewX(-6deg); opacity: 0.7; } 100% { transform: translateX(5%) skewX(6deg); opacity: 1; } }
 
 /* --- Jeu : scène ------------------------------------------------------------------------- */
+/* Le pan flotte DEVANT la ligne de sol du décor (maquette de l'artisan) : son bas passe 5 %
+   sous le pied du mur, son ombre est posée sur le trottoir, le nom de l'instrument dessous.
+   decors.js pose --sol (ligne de sol, fraction de la hauteur du dessin) et --ratio-decor
+   (hauteur / largeur du dessin ; 0 si le décor remplit le panneau). Le dessin est cadré
+   « bas centré, rogné » : sa hauteur affichée vaut max(panneau, largeur × ratio). */
+.panneau--jeu { container-type: size; --sol: 0.7; --ratio-decor: 0; }
 .scene {
+  --h-dessin: max(100cqh, 100cqw * var(--ratio-decor));
+  --y-sol: clamp(52cqh, 100cqh - (1 - var(--sol)) * var(--h-dessin), 80cqh);
+  --y-pan: calc(var(--y-sol) + 5cqh); /* bas de la coque */
+  --pan: clamp(200px, min(84cqw, (var(--y-pan) - 150px) / 0.98), 440px);
   position: relative; z-index: 1; height: 100%;
-  display: grid; grid-template-rows: auto auto 1fr auto auto;
+  display: grid; grid-template-rows: auto auto 1fr auto;
   padding: var(--haut) 12px var(--bas);
 }
 .affiche { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -175,18 +185,28 @@ button { font: inherit; color: inherit; }
 .affiche__fin { color: #fff; font-family: var(--titre); }
 .boost { justify-self: center; padding: 0.25rem 0.7rem; border-radius: 999px; background: #c0392b; color: #fff; font: 700 0.8rem var(--chiffres); }
 
-.pan-zone { position: relative; display: grid; place-items: end center; min-height: 0; padding-bottom: 1.5dvh; touch-action: none; }
-@media (min-width: 1100px) { .pan-zone { place-items: center; padding-bottom: 0; } }
-.pan-lev { width: min(94vw, 62dvh, 460px); aspect-ratio: 1; animation: levitation 5.5s ease-in-out infinite; }
+.pan-zone {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(var(--y-pan) + var(--pan) * 0.02);
+  display: grid; place-items: end center; pointer-events: none;
+}
+.pan-lev { width: var(--pan); aspect-ratio: 1; pointer-events: auto; animation: levitation 5.5s ease-in-out infinite; }
+/* Téléphone en paysage : le dessin, rogné par le haut, ne montre plus que le trottoir. Le pan
+   prend toute la hauteur libre entre le compteur et le nom de l'instrument. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .scene { --y-pan: calc(100cqh - 130px); --pan: clamp(160px, (var(--y-pan) - 56px) / 0.98, 440px); }
+  .scene > .sous-pan { top: calc(var(--y-pan) + 2px); } /* après la règle de base */
+}
 .v2-pan { position: relative; width: 100%; height: 100%; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* L'ombre de l'artisan (ombre.svg pré-rendue), à l'échelle du pan, posée au sol sous lui. */
 .pan-ombre {
-  position: absolute; bottom: 4%; width: min(60vw, 38dvh, 300px); height: 22px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent); animation: ombre 5.5s ease-in-out infinite;
+  position: absolute; left: calc(50% - var(--pan) / 2); top: calc(100% + 3cqh - var(--pan) * 0.1);
+  width: var(--pan); aspect-ratio: 5; background: url('../../ressources/v2/pan/ombre.webp') center / 100% 100% no-repeat;
+  animation: ombre 5.5s ease-in-out infinite;
 }
 @keyframes levitation { 50% { transform: translateY(-10px); } }
 @keyframes ombre { 50% { transform: scale(0.86); opacity: 0.7; } }
 
-.v2-pan__svg { display: block; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45)); overflow: visible; }
+.v2-pan__svg { display: block; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22)); overflow: visible; }
 .v2-pan__ombre-coque { fill: rgba(0, 0, 0, 0.12); }
 .v2-pan__image { pointer-events: none; }
 .v2-note { cursor: pointer; outline: none; }
@@ -215,12 +235,15 @@ button { font: inherit; color: inherit; }
 .v2-flottant.is-pattern { background: #f2b45a; color: #2b1a0c; font-size: 1rem; z-index: 2; animation-duration: 1.6s; }
 @keyframes flotte { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -60px; } }
 
-.sous-pan { display: flex; justify-content: center; align-items: center; gap: 0.5rem; min-height: 26px; }
+.sous-pan {
+  position: absolute; left: 0; right: 0; top: calc(var(--y-sol) + 12cqh);
+  display: flex; justify-content: center; align-items: center; gap: 0.5rem; min-height: 26px;
+}
 .instrument-nom { padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(20, 15, 10, 0.6); color: #fff3e0; font-size: 0.8rem; }
 .metro-led { width: 12px; height: 12px; border-radius: 50%; background: #4a3b2c; border: 1px solid rgba(255, 255, 255, 0.3); }
 .metro-led.is-temps { background: #7cf0c9; box-shadow: 0 0 10px #7cf0c9; }
 
-.macros { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 2px; scrollbar-width: none; justify-content: center; }
+.macros { grid-row: 4; display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 2px; scrollbar-width: none; justify-content: center; }
 .macros::-webkit-scrollbar { display: none; }
 .macros__vide { margin: 0; padding: 0.35rem 0.7rem; border-radius: 8px; background: rgba(20, 15, 10, 0.55); color: #f0e2cc; font-size: 0.78rem; }
 .macro {

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelier crayon</title>
+<meta name="claude:search" content="Outil qui transforme la photo d'un dessin au crayon en asset vectoriel SVG. On importe la photo, le trait est nettoyé et vectorisé avec un rendu crayon dédoublé, puis on colorise au feutre façon rough de designer et on exporte en SVG à calques ou en PNG. Ressemble à une table à dessin avec une feuille au centre et une colonne d'outils.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  outil d'atelier, sobre et précis
+   IDEA   une table à dessin : la feuille au centre, la boîte de feutres à droite
+   PICTURE la feuille elle-même, avec le dessin vectorisé et colorisé en direct
+   COLOUR graphite, papier, bleu acier nitruré en accent
+   TYPE   Archivo 800 pour les titres, Archivo pour le reste
+   LAYOUT feuille à gauche (grande), panneau d'outils à droite ; empilé sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#e9e6df,#1b1d20);--panel:light-dark(#f7f5f0,#25282c);--ink:light-dark(#22211f,#ecebe7);--mute:light-dark(#6b675f,#a19d96);--line:light-dark(#d4cfc5,#3a3e44);--acc:#405c7d;--paper:light-dark(#fbfaf7,#2e3136)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:16px max(16px,2vw);min-height:100%}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;position:relative;display:grid;place-items:center;min-height:min(80svh,900px);overflow:hidden;background-image:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px);background-size:18px 18px}
+.sheet svg{width:100%;height:100%;max-height:min(86svh,1000px);touch-action:none;display:block}
+.sheet.fill svg{cursor:cell}.sheet.brush svg{cursor:crosshair}
+.status{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);background:var(--paper);padding:2px 8px;border-radius:4px}
+.panel{display:flex;flex-direction:column;gap:14px}
+h1{font-weight:800;font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:2px 0 0}
+.lead{color:var(--mute);font-size:14px;margin:4px 0 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:10px}
+.box h2{font-size:16px;margin:0;font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:5px;background:var(--paper);cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.main{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+label.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+label.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+input[type=range]{accent-color:var(--acc);height:28px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tools .btn{display:flex;align-items:center;gap:6px;justify-content:center;font-size:14px;padding:6px}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
+.pals{display:flex;gap:6px;flex-wrap:wrap}
+.pal{display:flex;gap:3px;padding:6px 8px}
+.pal i{width:12px;height:22px;border-radius:2px;display:block}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.sheet{min-height:60svh}}
+</style>
+<main class="app">
+  <section class="sheet" id="sheet">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1000"></svg>
+    <div class="status" id="status">Chargement de l'exemple…</div>
+  </section>
+
+  <aside class="panel">
+    <div>
+      <h1>Atelier crayon</h1>
+      <p class="lead">Photo de dessin → asset vectoriel, trait crayon et feutre rough.</p>
+    </div>
+
+    <div class="box">
+      <h2>1 · Dessin</h2>
+      <div class="row">
+        <label class="btn main" for="file">Importer une photo</label>
+        <input id="file" type="file" accept="image/*" hidden>
+        <button class="btn" id="rot">Tourner 90°</button>
+      </div>
+      <label class="sl">Seuil du trait<input id="seuil" type="range" min="0.55" max="0.95" step="0.01" value="0.80"><output id="o_seuil">0.80</output></label>
+      <label class="sl">Nettoyage<input id="omit" type="range" min="0" max="60" step="2" value="12"><output id="o_omit">12</output></label>
+      <label class="sl">Fermer les trous<input id="gap" type="range" min="0" max="10" step="1" value="4"><output id="o_gap">4</output></label>
+      <label class="sl">Dédoublement<input id="dbl" type="range" min="0" max="3" step="0.1" value="1.4"><output id="o_dbl">1.4</output></label>
+      <label class="chk"><input type="checkbox" id="photo" checked> Voir la photo en calque</label>
+      <p class="hint">Exemple chargé : ton croquis de handpan. Photo bien droite, lumière égale, trait appuyé.</p>
+    </div>
+
+    <div class="box">
+      <h2>2 · Couleur</h2>
+      <div class="pals" id="pals"></div>
+      <div class="tools" id="tools"></div>
+      <label class="sl">Pointe<input id="size" type="range" min="6" max="90" step="1" value="40"><output id="o_size">40</output></label>
+      <label class="chk"><input type="checkbox" id="clip" checked> Le feutre reste dans les zones remplies</label>
+      <div class="row">
+        <button class="btn" id="sil">Remplir la silhouette</button>
+        <button class="btn" id="undo">Annuler</button>
+        <button class="btn" id="clear">Effacer la couleur</button>
+      </div>
+      <p class="hint">Lumière en haut à gauche. Bosse : ombre en bas à droite. Creux : ombre côté lumière, reflet en face. Tracer des arcs qui suivent la forme.</p>
+    </div>
+
+    <div class="box">
+      <h2>3 · Export</h2>
+      <div class="row">
+        <button class="btn main" id="dlsvg">SVG à calques</button>
+        <button class="btn" id="dlpng">PNG ×2</button>
+        <button class="btn" id="copy">Copier le SVG</button>
+      </div>
+      <p class="hint" id="exphint">Fond transparent. Calques : Couleur, Feutre, Trait, Rehauts.</p>
+    </div>
+  </aside>
+</main>
+
+<script src="imagetracer.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PAL={
+  nitrure:{name:"Nitruré",base:"#a7bdd4",t1:"#6f8cae",t2:"#405c7d",t3:"#223549"},
+  ember:{name:"Ember",base:"#e8c8aa",t1:"#c69b78",t2:"#845c44",t3:"#5a3a28"},
+  inox:{name:"Inox",base:"#f0f2f4",t1:"#d1d7db",t2:"#9ea8ae",t3:"#768088"}};
+const TOOLS=[["fill","Remplir","base"],["clair","Feutre clair","base"],["t1","Ton 1","t1"],["t2","Ton 2","t2"],["t3","Accent","t3"],["gel","Gel blanc","#fff"]];
+const GRAPH="#2e2c29";
+const S={W:750,H:1000,src:null,photoURL:"",bin:null,trace:[],fills:[],strokes:[],hist:[],gap:4,tool:"t1",pal:"nitrure",size:40,seuil:.8,omit:12,dbl:1.4,clip:true,photo:true,live:null};
+const svg=$("stage"),status=t=>$("status").textContent=t;
+
+/* ---------- 1. image -> gris normalisé -> binaire ---------- */
+function loadSrc(url){const im=new Image();im.onload=()=>{S.src=toCanvas(im);prepare()};im.onerror=()=>status("Image illisible.");im.src=url}
+function toCanvas(im){const k=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c}
+function rotate(){if(!S.src)return;const a=S.src,c=document.createElement("canvas");c.width=a.height;c.height=a.width;const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(a,0,0);S.src=c;S.fills=[];S.strokes=[];S.hist=[];prepare()}
+let G=null;
+function prepare(){
+  const c=S.src;S.W=c.width;S.H=c.height;S.photoURL=c.toDataURL("image/jpeg",.7);
+  const d=c.getContext("2d").getImageData(0,0,S.W,S.H).data;
+  const sm=document.createElement("canvas");sm.width=Math.max(4,S.W>>5);sm.height=Math.max(4,S.H>>5);
+  const sx=sm.getContext("2d");sx.imageSmoothingQuality="high";sx.drawImage(c,0,0,sm.width,sm.height);
+  const bg=document.createElement("canvas");bg.width=S.W;bg.height=S.H;const bx=bg.getContext("2d");bx.imageSmoothingQuality="high";bx.filter="blur(8px)";bx.drawImage(sm,0,0,S.W,S.H);
+  const b=bx.getImageData(0,0,S.W,S.H).data;G=new Float32Array(S.W*S.H);
+  for(let i=0,j=0;i<G.length;i++,j+=4){const g=.3*d[j]+.59*d[j+1]+.11*d[j+2],k=.3*b[j]+.59*b[j+1]+.11*b[j+2]+1;G[i]=Math.min(1,g/k)}
+  svg.setAttribute("viewBox",`0 0 ${S.W} ${S.H}`);binarize();
+}
+function binarize(){S.bin=new Uint8Array(G.length);for(let i=0;i<G.length;i++)S.bin[i]=G[i]<S.seuil?1:0;traceLines()}
+const TOPT=o=>({ltres:1,qtres:1,pathomit:o,colorsampling:0,numberofcolors:2,pal:[{r:0,g:0,b:0,a:255},{r:255,g:255,b:255,a:255}],blurradius:0,rightangleenhance:false,roundcoords:1,linefilter:true});
+function maskToPaths(mask,omit){
+  const id=new ImageData(S.W,S.H);for(let i=0,j=0;i<mask.length;i++,j+=4){const v=mask[i]?0:255;id.data[j]=id.data[j+1]=id.data[j+2]=v;id.data[j+3]=255}
+  const opt=ImageTracer.checkoptions(TOPT(omit)),td=ImageTracer.imagedataToTracedata(id,opt),out=[];
+  td.layers.forEach((L,li)=>{const c=td.palette[li];if(c.r>10)return;L.forEach((p,pi)=>{if(p.isholepath)return;const s=ImageTracer.svgpathstring(td,li,pi,opt);const m=s.match(/ d="([^"]+)"/);if(m)out.push(m[1])})});
+  return out;
+}
+function traceLines(){status("Vectorisation du trait…");setTimeout(()=>{S.trace=maskToPaths(S.bin,S.omit);status(`${S.trace.length} tracés · ${S.W}×${S.H}px`);render()},20)}
+
+/* ---------- 2. remplissage (pot de peinture) ---------- */
+function box(src,r,mode){ /* mode 1 = dilatation, 0 = érosion (carré de rayon r) */
+  if(r<=0)return src.slice();const W=S.W,H=S.H,t=new Uint8Array(W*H),o=new Uint8Array(W*H),want=mode?1:0;
+  for(let y=0;y<H;y++){let c=0;const b=y*W;for(let x=-r;x<W;x++){const a=x+r;if(a<W&&src[b+a]==want)c++;const d=x-r-1;if(d>=0&&src[b+d]==want)c--;if(x>=0)t[b+x]=mode?(c>0?1:0):(c>0?0:1)}}
+  for(let x=0;x<W;x++){let c=0;for(let y=-r;y<H;y++){const a=y+r;if(a<H&&t[a*W+x]==want)c++;const d=y-r-1;if(d>=0&&t[d*W+x]==want)c--;if(y>=0)o[y*W+x]=mode?(c>0?1:0):(c>0?0:1)}}
+  return o}
+function fillAt(x,y){
+  x=Math.round(x);y=Math.round(y);const W=S.W,H=S.H;if(x<0||y<0||x>=W||y>=H)return;
+  const bar=box(S.bin,S.gap,1);
+  if(bar[y*W+x]){status("Clique à l'intérieur d'une zone, pas sur le trait.");return}
+  let m=new Uint8Array(W*H);const st=[y*W+x];m[y*W+x]=1;let n=0,edge=false;
+  while(st.length){const i=st.pop();n++;const px=i%W,py=(i/W)|0;if(px==0||py==0||px==W-1||py==H-1)edge=true;
+    for(const j of [i-1,i+1,i-W,i+W]){if(j<0||j>=W*H||m[j]||bar[j])continue;if((j%W==0&&i%W==W-1)||(i%W==0&&j%W==W-1))continue;m[j]=1;st.push(j)}}
+  m=box(m,S.gap,1);
+  if(edge&&n>W*H*.4){status("Zone ouverte : le contour n'est pas fermé (baisse le seuil ou ferme le trait).");return}
+  m=box(m,2,1);
+  status("Remplissage…");setTimeout(()=>{const d=maskToPaths(m,8).join(" ");if(d){S.fills.push(d);S.hist.push("f");render();status("Zone remplie.")}},10);
+}
+
+function fillSilhouette(){
+  const W=S.W,H=S.H,out=new Uint8Array(W*H),st=[],bar=box(S.bin,S.gap,1);
+  const push=i=>{if(!out[i]&&!bar[i]){out[i]=1;st.push(i)}};
+  for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+  while(st.length){const i=st.pop(),x=i%W;if(x>0)push(i-1);if(x<W-1)push(i+1);if(i>=W)push(i-W);if(i<W*H-W)push(i+W)}
+  let m=new Uint8Array(W*H);let n=0;for(let i=0;i<m.length;i++)if(!out[i]){m[i]=1;n++}
+  m=box(m,Math.max(0,S.gap-2),0);
+  if(n<W*H*.01){status("Silhouette introuvable : le contour extérieur n'est pas fermé.");return}
+  status("Remplissage de la silhouette…");setTimeout(()=>{const d=maskToPaths(m,16).join(" ");if(d){S.fills.push(d);S.hist.push("f");render();status("Silhouette remplie.")}},10);
+}
+/* ---------- 3. feutre : trait plein effilé ---------- */
+function smooth(p){let a=[p[0]];for(const q of p){const l=a[a.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>3)a.push(q)}
+  if(a.length<3)return a;for(let k=0;k<2;k++){const b=[a[0]];for(let i=0;i<a.length-1;i++){const[p0,p1]=[a[i],a[i+1]];b.push([.75*p0[0]+.25*p1[0],.75*p0[1]+.25*p1[1]],[.25*p0[0]+.75*p1[0],.25*p0[1]+.75*p1[1]])}b.push(a[a.length-1]);a=b}return a}
+function taper(pts,w,gel){const n=pts.length-1;if(n<1)return"";const L=[],R=[];const sk=.38;
+  pts.forEach((q,k)=>{const a=pts[Math.max(0,k-1)],b=pts[Math.min(n,k+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const f=k/n;
+    const h=gel?w/2*(f<sk?Math.sin(Math.PI*f/(2*sk)):Math.max(.08,1-(f-sk)/(1-sk))**.8):w/2*(.35+.65*Math.min(1,Math.sin(Math.PI*f)*2.2));
+    L.push([q[0]-dy*h,q[1]+dx*h]);R.push([q[0]+dy*h,q[1]-dx*h])});
+  return"M"+L.concat(R.reverse()).map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L")+"Z"}
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(svg.getScreenCTM().inverse());return[r.x,r.y]}
+svg.addEventListener("pointerdown",e=>{if(!S.src)return;const p=pt(e);if(S.tool=="fill"){fillAt(p[0],p[1]);return}
+  svg.setPointerCapture(e.pointerId);S.live=[p];drawLive()});
+svg.addEventListener("pointermove",e=>{if(!S.live)return;S.live.push(pt(e));drawLive()});
+const end=()=>{if(!S.live)return;const p=smooth(S.live);S.live=null;if(p.length>1){const gel=S.tool=="gel";const w=gel?Math.max(2,S.size*.12):S.size;S.strokes.push({tool:S.tool,d:taper(p,w,gel)});S.hist.push("s")}render()};
+svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+function drawLive(){let g=$("live");if(!g){g=document.createElementNS("http://www.w3.org/2000/svg","path");g.id="live";svg.appendChild(g)}
+  const c=S.tool=="gel"?"#fff":(S.tool=="clair"?PAL[S.pal].base:PAL[S.pal][S.tool]);
+  g.setAttribute("d","M"+S.live.map(p=>p.join(" ")).join(" L"));g.setAttribute("fill","none");g.setAttribute("stroke",c);g.setAttribute("stroke-opacity",".5");g.setAttribute("stroke-linecap","round");g.setAttribute("stroke-width",S.tool=="gel"?Math.max(2,S.size*.12):S.size)}
+
+/* ---------- 4. rendu SVG ---------- */
+function build(forExport){
+  const P=PAL[S.pal],W=S.W,H=S.H,o=S.dbl;
+  const col=t=>t=="clair"?P.base:P[t];
+  const fills=S.fills.map(d=>`<path d="${d}" fill="${P.base}"/>`).join("");
+  const felt=S.strokes.filter(s=>s.tool!="gel").map(s=>s.tool=="clair"?`<path d="${s.d}" fill="${P.base}" fill-opacity=".6"/>`:`<path d="${s.d}" fill="${col(s.tool)}" fill-opacity=".42" style="mix-blend-mode:multiply"/>`).join("");
+  const gel=S.strokes.filter(s=>s.tool=="gel").map(s=>`<path d="${s.d}" fill="#fff" fill-opacity=".92"/>`).join("");
+  const tr=S.trace.map(d=>`<path d="${d}"/>`).join("");
+  const clip=S.clip&&S.fills.length;
+  const L=(id,lab,inner,extra="")=>`<g id="${id}" inkscape:groupmode="layer" inkscape:label="${lab}"${extra}>${inner}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+<defs>
+<filter id="tex" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="pigment"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="20" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.3 1.04" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter>
+<clipPath id="zones">${S.fills.map(d=>`<path d="${d}"/>`).join("")}</clipPath>
+</defs>
+${!forExport&&S.photo&&S.photoURL?`<image href="${S.photoURL}" width="${W}" height="${H}" opacity=".28"/>`:""}
+${L("couleur","Couleur",fills,' filter="url(#pigment)"')}
+${L("feutre","Feutre",`<g style="isolation:isolate"${clip?' clip-path="url(#zones)"':""}>${felt}</g>`,' filter="url(#pigment)"')}
+${L("trait","Trait",`<g fill="${GRAPH}" fill-opacity=".9">${tr}</g>${o>0?`<g fill="${GRAPH}" fill-opacity=".32" transform="translate(${o.toFixed(2)} ${(-o*.6).toFixed(2)})">${tr}</g><g fill="${GRAPH}" fill-opacity=".2" transform="translate(${(-o*.7).toFixed(2)} ${(o*.8).toFixed(2)})">${tr}</g>`:""}`,' filter="url(#tex)"')}
+${L("rehauts","Rehauts",gel)}
+</svg>`}
+function render(){svg.innerHTML=build(false).replace(/^<svg[^>]*>|<\/svg>$/g,"")}
+
+/* ---------- 5. export ---------- */
+let DL=null;(async()=>{try{DL=await window.claude?.use?.("downloads")}catch(e){DL=null}})();
+async function save(name,blob){
+  if(DL){try{await DL.save({filename:name,data:blob});status("Fichier proposé au téléchargement.");return}catch(e){status("Téléchargement refusé.");return}}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();status("Téléchargement lancé.")}catch(e){status("Téléchargement indisponible ici : utilise « Copier le SVG ».")}}
+const fname=()=>"asset-"+S.pal;
+$("dlsvg").onclick=()=>save(fname()+".svg",new Blob([build(true)],{type:"image/svg+xml"}));
+$("dlpng").onclick=()=>{const u=URL.createObjectURL(new Blob([build(true)],{type:"image/svg+xml"}));const im=new Image();
+  im.onload=()=>{const c=document.createElement("canvas");c.width=S.W*2;c.height=S.H*2;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>save(fname()+".png",b),"image/png")};im.src=u};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(build(true));status("SVG copié.")}catch(e){status("Copie refusée par le navigateur.")}};
+
+/* ---------- 6. interface ---------- */
+function ui(){
+  $("pals").innerHTML=Object.entries(PAL).map(([k,p])=>`<button class="btn pal${k==S.pal?" on":""}" data-p="${k}" title="${p.name}"><i style="background:${p.base}"></i><i style="background:${p.t1}"></i><i style="background:${p.t2}"></i><i style="background:${p.t3}"></i>&nbsp;${p.name}</button>`).join("");
+  const P=PAL[S.pal];
+  $("tools").innerHTML=TOOLS.map(([k,l,c])=>`<button class="btn${k==S.tool?" on":""}" data-t="${k}"><span class="sw" style="background:${c[0]=="#"?c:P[c]}"></span>${l}</button>`).join("");
+  $("sheet").className="sheet "+(S.tool=="fill"?"fill":"brush");
+}
+$("pals").onclick=e=>{const b=e.target.closest("[data-p]");if(b){S.pal=b.dataset.p;ui();render()}};
+$("tools").onclick=e=>{const b=e.target.closest("[data-t]");if(b){S.tool=b.dataset.t;ui()}};
+const bind=(id,key,fn)=>$(id).addEventListener("input",e=>{S[key]=+e.target.value;$("o_"+id).textContent=e.target.value;fn&&fn()});
+let tm=null;const later=f=>{clearTimeout(tm);tm=setTimeout(f,250)};
+bind("seuil","seuil",()=>later(binarize));bind("omit","omit",()=>later(traceLines));bind("dbl","dbl",render);bind("gap","gap");bind("size","size");
+$("clip").onchange=e=>{S.clip=e.target.checked;render()};
+$("photo").onchange=e=>{S.photo=e.target.checked;render()};
+$("rot").onclick=rotate;$("sil").onclick=fillSilhouette;
+$("undo").onclick=()=>{const h=S.hist.pop();if(h=="f")S.fills.pop();else if(h=="s")S.strokes.pop();render()};
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key=="z"){e.preventDefault();$("undo").click()}});
+$("clear").onclick=()=>{S.fills=[];S.strokes=[];S.hist=[];render()};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;S.fills=[];S.strokes=[];S.hist=[];const r=new FileReader();r.onload=()=>loadSrc(r.result);r.readAsDataURL(f)};
+ui();loadSrc("sample.jpg");
+}
+</script>
+</body>
+</html>

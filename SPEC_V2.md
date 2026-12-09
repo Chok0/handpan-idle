@@ -621,3 +621,6 @@ améliorations de savoir-faire, prestige, PWA / app.
 - **2026-12-09** — Handpan v4 corrigé (couronne en zigzag, ding horizontal, sans papier) :
   numérotation lue sur le dessin, support blanc sous la coque. Décor de la rue miteuse
   dessiné en SVG : importé (`npm run v2:decors`), herbe animée au vent.
+- **2026-12-09** — Livraison « atelier crayon » : pan version jeu (contour appuyé, coque
+  opaque) et son ombre animée, rue au format jeu 1440 × 2340, maquette mobile ; le pan flotte
+  devant la ligne de sol du décor. Outils de l'artisan rangés dans `docs/assets-sources/`.

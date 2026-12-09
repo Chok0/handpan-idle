@@ -48,7 +48,7 @@ describe('Décors dessinés', () => {
     // L'herbe est au pied du mur, à droite.
     const [herbe] = DECORS_DESSINES.rue_miteuse.animes;
     expect(herbe.x / info.largeur).toBeGreaterThan(0.6);
-    expect((herbe.y + herbe.h) / info.hauteur).toBeCloseTo(0.57, 1);
+    expect((herbe.y + herbe.h) / info.hauteur).toBeCloseTo(0.6, 1); // pied du mur
   });
 
   it('masquer un calque, ou ne garder que lui', () => {
