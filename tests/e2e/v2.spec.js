@@ -16,7 +16,17 @@ test.describe('V2-0 / V2-1 — Socle et instrument', () => {
   test('le handpan a 10 notes, une frappe rapporte, la partie survit au rechargement', async ({ page }) => {
     await demarrerV2(page);
     await expect(page.locator('.v2-note')).toHaveCount(10);
-    await expect(page.locator('.v2-note--cyclope')).toHaveCount(1);
+    // Le handpan illustré par l'artisan : image de la finition + 10 zones calées sur ses champs.
+    await expect(page.locator('.v2-note[data-champ]')).toHaveCount(10);
+    await expect(page.locator('.v2-pan__image')).toHaveAttribute('href', /handpan-nitrure\.webp$/);
+    // Le décor de la rue est le dessin de l'artisan, avec son herbe animée par-dessus.
+    await expect(page.locator('.decor__dessin > image').first()).toHaveAttribute('href', /rue_miteuse\/decor\.webp$/);
+    await expect(page.locator('.decor__anime--vent')).toHaveCount(1);
+    expect(await page.evaluate(async () => {
+      const img = document.querySelector('.decor__dessin > image');
+      const r = await fetch(img.href.baseVal);
+      return r.ok;
+    })).toBe(true);
     await page.locator('.v2-note--ding').click({ force: true });
     await expect.poll(() => pans(page)).toBeGreaterThan(0);
     const avant = await pans(page);

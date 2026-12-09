@@ -1,13 +1,14 @@
 // Décors animés des lieux de jeu — PLACEHOLDERS procéduraux (dégradés, silhouettes SVG,
-// particules sur canvas) en attendant les décors dessinés par l'artisan. La rue miteuse
-// utilise déjà sa peinture (croquis 03).
+// particules sur canvas) en attendant les décors dessinés par l'artisan.
 //
-// Structure d'un décor, identique à celle attendue des vrais calques (DIRECTION_ARTISTIQUE.md) :
-//   ciel → fond (silhouettes) → sol → effets animés (CSS) → particules (canvas).
-// Pour remplacer un placeholder : déposer les calques dans ressources/v2/decors/<lieu>/ et
-// déclarer `calques: ['ciel', 'fond', 'milieu', 'sol']` (du plus lointain au plus proche) ;
-// retirer alors `ciel`, `fond` et `sol` du lieu. Chaque calque dérive lentement selon sa
-// profondeur (parallaxe).
+// Décors DESSINÉS (la rue miteuse, pour l'instant) : un SVG par lieu dans
+// docs/assets-sources/decors/, importé par `npm run v2:decors` (src/data/v2/decors-dessines.js).
+// Le dessin est cadré comme une photo (bas centré, rogné sur les côtés selon l'écran) ; ses
+// calques animés (l'herbe…) sont posés par-dessus, à leur place, et animés en CSS. Un lieu
+// dessiné garde ses particules, déclarées ci-dessous.
+//
+// Ordre d'empilement : ciel → dessin (ou fond procédural → sol) → effets CSS → particules.
+import { DECORS_DESSINES } from '../../data/v2/decors-dessines.js';
 
 const FONDS = {
   palissade: `<path d="M0 210 L0 150 L40 150 L40 120 L60 120 L60 150 L120 150 L120 95 L150 95 L150 150 L400 150 L400 210Z" fill="var(--d-fond)"/>
@@ -44,7 +45,7 @@ const FONDS = {
 };
 
 export const DECORS = {
-  rue_miteuse: { image: '../ressources/v2/decors/rue-miteuse.jpg', particules: 'poussiere' },
+  rue_miteuse: { particules: 'poussiere' }, // dessiné : voir DECORS_DESSINES
   metro: { ciel: ['#1b1f24', '#2a3038'], sol: ['#3a3a36', '#222'], fond: 'tunnel', effets: ['rame'], particules: 'poussiere', couleurs: ['#3b4650', '#2b333a'] },
   terrain_vague: { ciel: ['#f4a76b', '#8a6a9a'], sol: ['#6b6b4e', '#4a4a34'], fond: 'palissade', particules: 'herbes', couleurs: ['#4b3f52', '#5c5146'] },
   plage: { ciel: ['#8fd3f4', '#e6f7ff'], sol: ['#f2d6a2', '#e8c48a'], fond: 'mer', particules: 'mouettes', couleurs: ['#3fa7d6', '#2b8bc0'] },
@@ -60,6 +61,15 @@ export const DECORS = {
 const CARREAUX = `<defs><pattern id="d-carreaux" width="20" height="10" patternUnits="userSpaceOnUse">
   <rect width="20" height="10" fill="#cfd8dc"/><rect width="19" height="9" fill="#e7eef1"/></pattern></defs>`;
 
+/** Le décor dessiné : son image, puis ses calques animés à leur place dans le dessin. */
+function dessin({ l, h, image, animes }) {
+  return `<svg class="decor__dessin" viewBox="0 0 ${l} ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <image href="../${image}" width="${l}" height="${h}"/>
+      ${animes.map((a) => `<image class="decor__anime decor__anime--${a.effet}" href="../${a.image}" x="${a.x}" y="${a.y}" width="${a.l}" height="${a.h}"
+        style="transform-origin:${Math.round((a.x + a.l / 2) * 10) / 10}px ${Math.round((a.y + a.h) * 10) / 10}px"/>`).join('')}
+    </svg>`;
+}
+
 /** Construit le DOM d'un décor dans `hote` et démarre ses particules. Retourne { arreter }. */
 export function monterDecor(hote, lieuId, { mouvementReduit = false } = {}) {
   const d = DECORS[lieuId] || DECORS.rue_miteuse;
@@ -70,8 +80,7 @@ export function monterDecor(hote, lieuId, { mouvementReduit = false } = {}) {
   const sol = d.sol ? `linear-gradient(180deg, ${d.sol.join(', ')})` : 'none';
   hote.innerHTML = `
     <div class="decor__ciel" style="background:${ciel}"></div>
-    ${d.image ? `<div class="decor__image" style="background-image:url('${d.image}')"></div>` : ''}
-    ${(d.calques || []).map((c, i) => `<div class="decor__calque" style="--prof:${i};background-image:url('../ressources/v2/decors/${lieuId}/${c}.webp')"></div>`).join('')}
+    ${DECORS_DESSINES[lieuId] ? dessin(DECORS_DESSINES[lieuId]) : ''}
     ${d.fond ? `<svg class="decor__fond" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${CARREAUX}${FONDS[d.fond]}</svg>` : ''}
     ${d.sol ? `<div class="decor__sol" style="background:${sol}"></div>` : ''}
     ${(d.effets || []).map((e) => `<div class="decor__effet decor__effet--${e}"></div>`).join('')}

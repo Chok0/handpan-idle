@@ -15,6 +15,8 @@
 | `docs/croquis/01-ecran-jeu.jpg` | Écran de jeu et panneau d'équipement (le Sac) |
 | `docs/croquis/02-boutique.jpg` | Boutique, 4 rayons |
 | `docs/croquis/03-decor-rue.jpg` | Décor de jeu n° 1 : la rue sale (mur de briques, trottoir, plaque d'égout) |
+| `docs/croquis/04-handpan.jpg` | Le handpan au crayon : ding ovale et couronne de 9 notes de tailles différentes |
+| `docs/assets-sources/pan/handpan-*.svg` | **Le handpan du jeu**, illustré par l'artisan, en trois finitions (nitruré, ember, inox) |
 
 | Fichier | Rôle |
 |---|---|
@@ -37,7 +39,7 @@
 5. Un pattern est un geste (`D-1-D-2`), reconnu au vol quand on le joue ; il a un temps de
    recharge, d'où l'envie de jongler entre plusieurs.
 6. Les bons patterns sur le bon instrument rejouent un morceau connu : c'est la quête de fin.
-7. Tous les instruments ont 10 notes (ding, 8 champs, une note cyclope).
+7. Tous les instruments ont 10 notes : le ding et une couronne de 9 — le handpan du jeu est l'illustration de l'artisan.
 8. L'économie est chiffrée et simulée : pour le joueur de référence, tout le contenu tient en
    ~12 h de jeu, dont ~60 % des gains viennent du jeu actif ; le chemin artisan prend ×1,9.
 9. On règle le rythme en changeant des dates dans un calendrier ; un script recalcule les prix.
@@ -93,8 +95,9 @@ qui travaille sans vous.
 
 - **Côté jeu** : le décor du lieu courant occupe l'écran de jeu ; le **handpan flotte
   au-dessus**. La rue a sa plaque d'égout (confirmé). **Tous les décors sont animés**
-  (demande de l'artisan) : le code anime des calques fixes (parallaxe, particules, lumières),
-  voir `docs/DIRECTION_ARTISTIQUE.md`.
+  (demande de l'artisan) : le code anime le dessin (calques animés comme l'herbe de la rue,
+  particules, lumières), voir `docs/DIRECTION_ARTISTIQUE.md`. La rue miteuse est dessinée
+  (SVG de l'artisan, son herbe ondule au vent) ; les 10 autres lieux sont des placeholders.
 - **Côté production** : un **bandeau d'introduction** en tête de la Boutique montre le lieu
   de production, et **l'ambiance graphique de toute la Boutique change à chaque
   déménagement** : atelier en bois bricolé, DIY, un peu de travers → … → panneaux métalliques
@@ -293,7 +296,7 @@ En tête : le bandeau du lieu de production. Toute la Boutique prend l'ambiance 
   *L'Internationale* est dans le domaine public (Pottier †1887, De Geyter †1932) ; les
   morceaux contemporains demandent l'accord des artistes (occasion de partenariat).
 - **Aujourd'hui (placeholders)** : 11 patterns (les 4 du croquis + 7 provisoires, niveaux 1 à 3,
-  dont la Spirale et le Pont qui utilisent la note cyclope 9) et 3 morceaux provisoires (deux
+  dont la Spirale et le Pont qui utilisent la note 9) et 3 morceaux provisoires (deux
   de jeu, un d'atelier à la place de *L'Internationale*). Le répertoire s'affiche au Studio.
 
 ## 8. Économie et équilibrage — Proposition chiffrée
@@ -425,8 +428,17 @@ récompense du joueur qui joue.
 
 ## 10. Instruments : tout le jeu en 10 notes — Décidé
 
-- Tous les instruments ont 10 notes : ding, 8 champs en couronne, une **10ᵉ note en position
-  « cyclope »** (exigences PANArt). Notes supplémentaires : extension future.
+- Tous les instruments ont 10 notes (exigences PANArt). Notes supplémentaires : extension
+  future.
+- **Disposition et rendu — l'illustration de l'artisan** (version 4, corrigée) : un ding
+  ovale, plus large que haut, au centre et une couronne de **9** notes en zigzag, de la plus
+  grande (en bas) à la plus petite (en haut). Les 10 notes sont le ding + 9 : pas de cyclope.
+  Le jeu affiche l'illustration SVG de l'artisan (`docs/assets-sources/pan/`), en trois
+  finitions au choix dans le Sac : **nitruré** (par défaut), **ember**, **inox**. Les zones de frappe sont lues dans le SVG lui-même (les
+  contours de chaque champ et de chaque fossette) : dessin et frappe coïncident. Après une
+  retouche dans Inkscape, `npm run v2:pan` régénère géométrie et images.
+- Le premier essai (le trait de crayon du croquis 04 posé sur un bronze vectoriel) a été jugé
+  peu satisfaisant par l'artisan et remplacé par cette illustration.
 - Pourquoi : un pattern est un geste, une **disposition unique** donne sa valeur à la mémoire
   du geste ; plus de notes = difficulté sans intérêt ; la Conception se réduit à gamme ×
   tonalité.
@@ -435,9 +447,11 @@ récompense du joueur qui joue.
 - **Corrigé en V2** : le « C Sabye » du build V1 avait les intervalles d'un Kurd (mineur). Le
   catalogue donne un Sabye majeur (E / B C♯ D♯ E F♯ G♯ B C♯), avec la quinte en note 1 (et non
   la quarte, comme je l'avais écrit à tort) : c'est cette version qu'utilise la V2.
-- **Position de la note cyclope** (proposition codée, à confirmer) : petite note au-dessus du
-  ding, dans l'axe, numérotée 9 dans les tablatures. Numérotation de la couronne : du grave
-  à l'aigu en zigzag gauche-droite (convention du configurateur Mistral Pans).
+- **Numérotation — lue sur le dessin v4** : les champs y décroissent en zigzag, en alternant
+  gauche / droite depuis le bas, comme sur un vrai pan. 1 en bas (côté gauche), 2 en bas à
+  droite, 3 à gauche, 4 à droite, 5 à gauche, 6 à droite en haut, 7 en haut à gauche, 8 en
+  haut à droite, 9 en haut. Une seule ligne à changer (`ORDRE_CHAMPS`, dans
+  `src/data/v2/numerotation-pan.js`) pour renuméroter tout le jeu.
 
 ## 11. Technique, mobile, accessibilité
 
@@ -504,7 +518,7 @@ Chaque phase a un critère « Done si » vérifié par un test automatisé, comm
 | Phase | Contenu | Done si | État |
 |---|---|---|---|
 | V2-0 Socle | état V2, sauvegarde v2, migration V1, moteur branché sur `economie.js` | les gains du moteur égalent les formules de `economie.js` ; sauvegarder puis recharger rend la même partie | ✅ |
-| V2-1 Instrument | pan 10 notes (cyclope), numérotation, frappe = gain, multi-touch | une frappe sur chaque note rapporte ; le pan a 10 notes | ✅ |
+| V2-1 Instrument | pan 10 notes, l'illustration de l'artisan, numérotation, frappe = gain, multi-touch | une frappe sur chaque note rapporte ; le pan a 10 notes | ✅ |
 | V2-2 Navigation | panneaux Sac ⇠ Handpan ⇢ Boutique, desktop côte à côte | les onglets changent de panneau ; taper une note ne fait pas glisser | ✅ |
 | V2-3 Boutique | les 4 rayons, tous les objets au prix calibré, verrous | chaque objet de `economie.js` s'achète à son prix, pas avant son déblocage | ✅ |
 | V2-4 Sac | emplacements, assignation libre, retrait annoncé au changement d'instrument | assigner un accompagnateur change le gain de la frappe suivante | ✅ |
@@ -539,7 +553,8 @@ améliorations de savoir-faire, prestige, PWA / app.
 
 **Contenu à fournir par l'artisan** (les placeholders portent un \* dans le jeu)
 1. **Gammes** : confirmer la sélection et l'ordre (§7.2), les notes exactes en 10 notes
-   (la 10ᵉ et la position cyclope), le ding de chaque gamme si une tonalité doit être imposée.
+   (la 10ᵉ note), le ding de chaque gamme si une tonalité doit être imposée. La numérotation
+   est lue sur le dessin v4 (zigzag) : à confirmer d'un coup d'œil dans le jeu.
 2. **Patterns** : les tablatures (positions + rythme) — 7 patterns sur 11 sont provisoires.
 3. **Morceaux** : les vrais morceaux (suite de patterns + gamme + tonalité), dont *New York*
    (Sam Maher, C♯ Kurd 9) et *L'Internationale* ; l'accord des artistes pour les morceaux
@@ -598,3 +613,11 @@ améliorations de savoir-faire, prestige, PWA / app.
   sous `/v2/`** : phases V2-0 à V2-9 faites (placeholders pour l'art, les patterns, les
   morceaux et les textes), mode dev V2, tests unitaires et navigateur. Direction artistique
   documentée.
+- **2026-12-08** — Croquis 04 : le handpan du jeu (ding ovale + couronne de 9). Disposition
+  mesurée sur le dessin, trait de crayon de l'artisan intégré au rendu, trois styles.
+- **2026-12-08** — L'artisan fournit une illustration SVG du handpan en trois finitions
+  (nitruré, ember, inox) : elle devient le handpan du jeu (géométrie lue dans le SVG, images
+  pré-rendues, papier gardé sous la coque pour que l'aquarelle reste opaque).
+- **2026-12-09** — Handpan v4 corrigé (couronne en zigzag, ding horizontal, sans papier) :
+  numérotation lue sur le dessin, support blanc sous la coque. Décor de la rue miteuse
+  dessiné en SVG : importé (`npm run v2:decors`), herbe animée au vent.

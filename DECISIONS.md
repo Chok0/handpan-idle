@@ -390,6 +390,65 @@ progression avant un reset ».
 - **Serveur de dev** : sert `index.html` pour un dossier (`/v2/` → `/v2/index.html`), comme
   GitHub Pages, et les types MIME des images, polices et sons.
 
+## V2 — handpan v4 et décor de rue dessiné (SVG de l'artisan)
+
+- **Handpan v4 = la référence.** Il remplace la v3 dans `docs/assets-sources/pan/` (même
+  structure : clipPath c1…c10, calques, `surface`). Couronne en zigzag, ding horizontal.
+- **Le calque « fond » est vide en v4** et la peinture ne couvre qu'à ~80 % (filtre
+  `pigment`) : posé tel quel, le pan laisse voir le décor. L'importeur glisse sous la
+  peinture un **disque blanc** à la forme du pan (coque + jupe, r = 375) — la page blanche sur
+  laquelle l'artisan le voit dans Inkscape. Si un papier revient dans « fond », c'est lui qui
+  est découpé. Effet secondaire : l'alpha est net (0 ou 255), les WebP passent de ~470 Ko
+  à 77-98 Ko.
+- **Numérotation déduite du dessin**, plus de taille seule : les champs décroissent en
+  zigzag gauche / droite depuis le bas (4, 6, 1, 8, 2, 9, 3, 7, 5 dans les identifiants du
+  SVG). Deux tests le gardent : tailles décroissantes, côtés alternés. Les tablatures
+  (positions D, 1…9) ne changent pas : seul le champ dessiné qui porte chaque note change.
+- **Décors dessinés : un SVG par lieu** (`docs/assets-sources/decors/<lieu>.svg`), importé par
+  `scripts/v2/importer-decors.mjs` (`npm run v2:decors`) en un WebP opaque (2 000 px de haut,
+  posé sur blanc, même raison que le pan) + un petit WebP rogné par **calque animé**, et
+  `src/data/v2/decors-dessines.js`. Un calque animé est reconnu à son identifiant Inkscape
+  (`herbe` → effet `vent`) ; le jeu le replace dans le dessin et l'anime en CSS autour de sa
+  base (`transform-box: view-box`). Pourquoi pas le SVG en direct : 350 Ko de traits filtrés,
+  re-filtrés à chaque image sur mobile.
+- **Cadrage** : le dessin est cadré bas-centré et rogné sur les côtés (`xMidYMax slice`) ; sur
+  un téléphone on voit ~63 % de sa largeur, sur la colonne desktop presque tout.
+- **La parallaxe par calques déclarés à la main est retirée** (aucun lieu ne l'utilisait) ; si
+  un décor arrive dessiné en plans de profondeur, elle se branche dans le même importeur.
+- La peinture de la rue (croquis 03) n'est plus dans le jeu ; elle reste dans `docs/croquis/`.
+
+## V2 — le handpan illustré (SVG de l'artisan, trois finitions)
+
+- **Remplace l'essai « trait de crayon »** (section suivante), jugé peu satisfaisant.
+- **Géométrie lue dans le SVG**, pas mesurée sur une image : les `clipPath` c1…c10 décrivent
+  exactement le contour de chaque champ et de sa fossette (centre, rayons, rotation). Le
+  script `scripts/v2/importer-pan.mjs` les écrit dans `src/data/v2/disposition-pan.js` ; un
+  test vérifie que ce fichier est à jour avec le SVG.
+- **Images pré-rendues** (WebP 920 px, une par finition, seule la finition choisie se charge) :
+  le SVG fait 360 Ko avec ~1 000 hachures et des filtres de turbulence, trop lourd à
+  re-filtrer à chaque image sur mobile pendant la lévitation.
+- **Le papier est gardé sous la coque** : l'aquarelle est faite de pigments translucides posés
+  sur le papier ; sans lui, le décor se voyait à travers le pan. Le calque « Fond papier » est
+  découpé à la coque (+ 9 px de rebord) : opaque dedans, transparent autour.
+- **Numérotation** : les `note-1…9` du SVG suivent l'ordre de lecture du dessin ; l'ordre
+  musical est dans `numerotation-pan.js` (édité à la main, proposé par taille décroissante).
+
+## V2 — premier essai : le handpan d'après le croquis 04 (remplacé)
+
+- **Mesure** : photo redressée (orientation EXIF), mise en niveaux de gris, fond du papier
+  estimé par un flou large et divisé (on garde l'« encre » quelle que soit la lumière). Pour
+  chaque note, des rayons partent d'un centre estimé ; on garde le point de trait le plus
+  éloigné dans une plage autour du rayon attendu, puis on ajuste une ellipse (moindres
+  carrés). Les notes L et BL, dont le contour touche la coque, sont corrigées à la main.
+- **Calque de trait** : alpha = encre normalisée (seuil doux), couleur graphite, tout ce qui
+  sort de la coque effacé, recadré sur le carré de la coque, 1024 px, WebP (≈ 200 Ko). Les
+  coordonnées de `disposition-pan.js` sont exprimées dans ce même carré : dessin et zones de
+  frappe coïncident par construction.
+- **Numérotation** : proposée par taille décroissante (le plus grand champ sonne le plus
+  grave). C'est une hypothèse à confirmer par l'artisan ; `ORDRE_CHAMPS` suffit à la changer.
+- **Lisibilité** : halo clair sous les chiffres (ils croisent le trait) ; sur les fossettes de
+  moins de 16 px, seul le numéro est affiché (le nom de note reste lu par les lecteurs d'écran).
+
 ## Notes de testing (pas des bugs produit)
 
 - **Clics `{ force: true }` sur `.note-group` dans les tests e2e** : la respiration idle

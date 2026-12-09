@@ -12,10 +12,11 @@
   doit se cacher derrière le pan (aujourd'hui la tour du monument disparaît derrière lui).
 - **Portrait mobile d'abord** (≈ 9:19,5), mais le même décor sert sur desktop (colonne
   centrale plus large que haute) : on dessine plus large que l'écran et le jeu recadre.
-- **Le code anime, l'artiste dessine des calques fixes.** Parallaxe (les calques glissent à
-  des vitesses différentes), particules (poussière, pétales, lucioles, neige, étoiles),
-  lumières (néon qui grésille, aurore qui ondule), petites boucles (vagues, guirlandes) : tout
-  ça est déjà codé. C'est ce qui rend « décors animés » faisable sans savoir animer.
+- **Le code anime, l'artiste dessine des calques fixes.** Un élément à animer est dessiné sur
+  son propre calque (l'herbe de la rue ondule au vent) ; particules (poussière, pétales,
+  lucioles, neige, étoiles), lumières (néon qui grésille, aurore qui ondule) et petites
+  boucles (vagues, guirlandes) sont déjà codées. C'est ce qui rend « décors animés » faisable
+  sans savoir animer.
 - **Lisibilité** : le pan bronze doit ressortir sur chaque décor. Éviter les bruns orangés
   saturés juste derrière lui ; préférer des fonds plus froids ou plus clairs au centre.
 - **La double histoire en couleurs** : côté jeu, on part du gris sale de la rue pour aller
@@ -50,22 +51,27 @@ Si la ligne claire te tente, garde-la pour les lieux de fin (forêt → paradis)
 
 ### 3.1 Décors des 11 lieux de jeu (priorité 1)
 
-Pour chaque lieu, **4 calques** PNG transparents (ou WebP), **1440 × 2340 px** :
+Pour chaque lieu, **un SVG** comme celui de la rue (`docs/assets-sources/decors/<lieu>.svg`,
+nommé par l'identifiant du lieu : `metro`, `plage`…), en portrait **≈ 3:4** (la rue fait
+876 × 1199). Les calques de technique sont libres (couleur, feutre, trait, rehauts…). Seuls
+les **calques animés** suivent une règle : un calque de premier niveau, identifié par son id.
 
-| Calque | Contenu | Animation par le code |
+| id du calque | Animation par le code | Déjà utilisé |
 |---|---|---|
-| `ciel` | ciel, lumière, fond très lointain | dégradé fixe, parfois aurore ou nuages par-dessus |
-| `fond` | silhouettes lointaines (immeubles, montagnes, arbres) | parallaxe lente |
-| `milieu` | éléments proches (mur, palissade, rochers, bancs) | parallaxe moyenne |
-| `sol` | le sol sur lequel « flotte » le pan, avec quelques objets | fixe ; ombre du pan dessinée par le code |
-| `objets` (option) | 2-3 objets à animer à part (papier froissé, mouette, lanterne) | petite boucle, balancement |
+| `herbe` | ondule au vent depuis sa base | rue miteuse |
+| à demander (`drapeau`, `lanterne`, `neon`, `eau`, `fumee`…) | balancement, grésillement, ondulation, montée… | — |
 
-Zone centrale à garder calme : un cercle d'environ 1000 px de diamètre, centré à 60 % de la
-hauteur (c'est là que flotte le pan).
+Cadrage, mesuré sur la rue :
+- le jeu cadre **en bas au centre** et rogne les côtés : sur un téléphone on ne voit que les
+  **63 % centraux** de la largeur (sur la rue, le graffiti est coupé à gauche) ; sur la
+  colonne desktop on voit presque tout ;
+- la **ligne du sol vers 57 % de la hauteur** : le pan vient s'y poser (sur la rue, il
+  s'appuie contre le mur) ; il couvre à peu près de 18 % à 58 % de la hauteur, au centre.
+  Rien d'important derrière lui.
 
 | # | Lieu | État | Idées d'animation (déjà en placeholder) |
 |---|---|---|---|
-| 1 | Rue miteuse | ✅ peinture faite (calque unique) | poussière ; à découper en calques plus tard |
+| 1 | Rue miteuse | ✅ dessinée (SVG v2 : mur, graffiti, trottoir, plaque d'égout) | herbe au vent ✅, poussière ✅ |
 | 2 | Station de métro | à dessiner | rame qui passe, néon qui grésille |
 | 3 | Terrain vague | à dessiner | herbes au vent, sac plastique |
 | 4 | Plage ensoleillée | à dessiner | vagues, mouettes, soleil qui pulse |
@@ -111,16 +117,24 @@ pictos au trait les remplacent.
 - **La plaque-enseigne du compteur** (croquis 01-02) : un trapèze en bois ou métal,
   dessiné en 3 morceaux (gauche, centre étirable, droite) pour s'adapter à la longueur du
   nombre.
-- **Le handpan** : il est vectoriel (bronze) et ça marche ; une version peinte (coque + 10
-  notes) est possible mais facultative, car il doit rester parfaitement lisible.
+- **Le handpan** : ✅ c'est ton illustration v4 (`docs/assets-sources/pan/handpan-*.svg`), en
+  trois finitions au choix dans le Sac (nitruré par défaut, ember, inox). Le calque « fond »
+  peut rester vide : le jeu pose la coque sur un disque blanc (comme la page d'Inkscape),
+  sinon la peinture laisse voir le décor à travers. Pour la retoucher :
+  modifier le SVG dans Inkscape en gardant les identifiants des calques et des notes, puis
+  `npm run v2:pan` (géométrie des zones de frappe + images du jeu régénérées). Une nouvelle
+  finition = un nouveau fichier `handpan-<nom>.svg`. Son style (aquarelle sur papier, texture
+  de tôle, hachures du métal) est une excellente référence pour le reste du jeu : décors,
+  ateliers et icônes dans la même matière.
 - **Cartes postales de récit** : un cadre pour les petits textes d'arrivée dans un lieu.
 
 ## 4. Mise en place dans le jeu
 
-- Fichiers : `ressources/v2/decors/<lieu>/<calque>.webp` (ex. `metro/fond.webp`).
-- Déclaration : `src/v2/ui/decors.js`, ajouter `calques: ['ciel', 'fond', 'milieu', 'sol']`
-  au lieu : le code remplace alors le placeholder et ajoute la parallaxe.
-- Poids : viser ≤ 300 Ko par calque en WebP (qualité 80), chargés au fil des lieux.
+- Décors : déposer `docs/assets-sources/decors/<lieu>.svg`, puis `npm run v2:decors`. Le
+  script pré-rend le décor (`ressources/v2/decors/<lieu>/decor.webp`, 2 000 px de haut) et
+  chaque calque animé à part, et le jeu remplace le placeholder du lieu. Rien d'autre à
+  déclarer. La rue pèse 173 Ko + 5 Ko d'herbe.
+- Handpan : `npm run v2:pan` après une retouche (voir 3.4).
 
 ## 5. Méthode proposée
 
