@@ -137,24 +137,25 @@ S.append(felt(line(px-30,py+40,px+44,py+44,n=10,wob=.6),G["t2"],10,.4))      # o
 papl=f'<g transform="{tr}" fill="{LN}" fill-opacity=".9">{"".join(f'<path d="{d}"/>' for d in paper)}</g>'
 # mégot : écrasé et tordu (ligne médiane brisée, largeur irrégulière, bout froissé)
 mx,my=1080,1787
+MEG=.6                                                                            # taille du mégot (1 = livraison du 2026-12-09)
 mid=[(-34,14),(-20,6),(-8,1),(2,-4),(10,-12),(17,-22),(25,-27),(33,-34)]      # coudé vers le haut
-mid=[(mx+x*1.35,my+y*1.35) for x,y in mid]
-wid=[18,19,18,13,15,11,14,10]                                                     # écrasé : pincé puis aplati
+mid=[(mx+x*1.35*MEG,my+y*1.35*MEG) for x,y in mid]
+wid=[w*MEG for w in (18,19,18,13,15,11,14,10)]                                    # écrasé : pincé puis aplati
 def side(sg):
     out=[]
     for i,(x,y) in enumerate(mid):
         a_=mid[max(0,i-1)];b_=mid[min(len(mid)-1,i+1)];dx,dy=b_[0]-a_[0],b_[1]-a_[1];l=math.hypot(dx,dy) or 1
-        h=wid[i]/2+U(-1.2,1.2); out.append((x-dy/l*h*sg,y+dx/l*h*sg))
+        h=wid[i]/2+U(-1.2,1.2)*MEG; out.append((x-dy/l*h*sg,y+dx/l*h*sg))
     return out
 Ls,Rs=side(1),side(-1)
 def seg(i0,i1): return P(Ls[i0:i1+1]+Rs[i0:i1+1][::-1])+"Z"
 meg=f'<path d="{seg(0,2)}" fill="#d49a55"/><path d="{seg(2,6)}" fill="#f2eee6"/><path d="{seg(6,7)}" fill="#5f5953"/>'
-S.append(felt(Rs[:3],"#9c6a3a",5,.5)); S.append(felt(Rs[2:7],G["t1"],5,.45))
-S.append(felt([(x+8,y+10) for x,y in Rs],G["t2"],7,.38))                        # ombre au sol
-megl=pen(Ls+Rs[::-1]+[Ls[0]],LW*.8)+pen([Ls[2],Rs[2]],LW*.6)+pen([Ls[4],(mid[4][0]+U(-2,2),mid[4][1])],LW*.5,.6)
+S.append(felt(Rs[:3],"#9c6a3a",5*MEG,.5)); S.append(felt(Rs[2:7],G["t1"],5*MEG,.45))
+S.append(felt([(x+8*MEG,y+10*MEG) for x,y in Rs],G["t2"],7*MEG,.38))            # ombre au sol
+megl=pen(Ls+Rs[::-1]+[Ls[0]],LW*.8)+pen([Ls[2],Rs[2]],LW*.6)+pen([Ls[4],(mid[4][0]+U(-2,2)*MEG,mid[4][1])],LW*.5,.6)
 for k in range(4):
-    x,y=mid[k%3]; megl+=f'<circle cx="{x+U(-4,4):.1f}" cy="{y+U(-3,3):.1f}" r="1.7" fill="#8a5a2b"/>'
-megl+=f'<circle cx="{mid[-1][0]+3:.1f}" cy="{mid[-1][1]-2:.1f}" r="3" fill="#3a3632" fill-opacity=".8"/>'     # braise éteinte
+    x,y=mid[k%3]; megl+=f'<circle cx="{x+U(-4,4)*MEG:.1f}" cy="{y+U(-3,3)*MEG:.1f}" r="{1.7*max(MEG,.75):.2f}" fill="#8a5a2b"/>'
+megl+=f'<circle cx="{mid[-1][0]+3*MEG:.1f}" cy="{mid[-1][1]-2*MEG:.1f}" r="{3*max(MEG,.75):.2f}" fill="#3a3632" fill-opacity=".8"/>'     # braise éteinte
 C.append(pap+meg)
 # ---------- rehauts ----------
 Hh=[]

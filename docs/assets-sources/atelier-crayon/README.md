@@ -8,7 +8,7 @@ produisent les SVG de `docs/assets-sources/` ; le jeu, lui, ne lit que ces SVG (
 |---|---|---|
 | `app/` | **Atelier crayon** (page web autonome) : photo d'un dessin au crayon → trait nettoyé et vectorisé, rendu crayon dédoublé, mise en couleur au feutre « rough designer », export SVG à calques ou PNG. Ouvrir `index.html` dans un navigateur. `imagetracer.js` 1.2.6 (domaine public). | tout nouvel asset dessiné à la main |
 | `generateur/` | Générateurs Python du handpan : `from_photo.py` (relevé sur photo, palettes), `handpan_v4.py` (style de référence v4 : crayon organique + feutre), `pan_jeu.py` (version **jeu** : contour appuyé, traits épaissis pour ~320 px à l'écran, couleurs éclaircies de 3 %, coque opaque, ombre à part), et leurs briques (`curve.py`, `rough.py`, `marker.py`, `hp_styles.py`). | `pan/handpan-*.svg` (jeu), `pan/reference/`, `pan/ombre.svg` |
-| `decor-rue/` | `decor_rue_miteuse.py` + ses données (`scene_keep.json` : la scène gardée ; `tag_paths.json` : le graffiti). Format jeu 1440 × 2340 (téléphone 1080 × 2340 à 3× + 180 de débord de chaque côté), pied du mur à ~61 %, zone du pan gardée calme. | `decors/rue_miteuse.svg` |
+| `decor-rue/` | `decor_rue_miteuse.py` + ses données (`scene_keep.json` : la scène gardée ; `tag_paths.json` : le graffiti). Format jeu 1440 × 2340 (téléphone 1080 × 2340 à 3× + 180 de débord de chaque côté), pied du mur à ~61 %, zone du pan gardée calme. Réglage ajouté : `MEG` (taille du mégot, 0,6 depuis le 2026-12-09 ; 1 = la livraison). | `decors/rue_miteuse.svg` |
 
 Pour régénérer (Python 3, bibliothèque standard seulement), depuis la racine du dépôt :
 
