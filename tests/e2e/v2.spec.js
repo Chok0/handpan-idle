@@ -111,7 +111,11 @@ test.describe('V2-3 / V2-4 / V2-5 — Boutique, Sac, patterns', () => {
   test('changer de lieu de jeu change le décor et annonce le lieu', async ({ page }) => {
     await demarrerV2(page);
     await donner(page, 10_000);
-    await page.locator('.affiche__suivant').click();
+    // L'écran de jeu ne porte plus d'affiche ; le prochain spot est en tête de la Boutique,
+    // et l'onglet Boutique porte une pastille dès qu'il est payable.
+    await expect(page.locator('.panneau--jeu .affiche')).toHaveCount(0);
+    await expect(page.locator('.onglets [data-panneau="boutique"]')).toHaveClass(/a-signal/);
+    await page.locator('#spot [data-acheter^="jeu:"]').click();
     await expect(page.locator('#decor')).toHaveAttribute('data-lieu', 'metro');
     await expect(page.locator('.toast--lieu')).toContainText('Station de métro');
   });

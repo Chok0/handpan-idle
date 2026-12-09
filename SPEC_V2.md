@@ -159,7 +159,10 @@ qui travaille sans vous.
 
 ## 5. Écran Jeu
 
-- Décor du lieu de jeu, handpan qui flotte, compteur en haut.
+- Décor du lieu de jeu, handpan qui flotte, compteur en haut. **Rien d'autre en haut —
+  Décidé (artisan)** : pas d'étiquette du lieu (le décor le dit, et un message l'annonce à
+  l'arrivée) ; le prochain spot est en tête de la Boutique (§7), signalé par une pastille
+  sur l'onglet Boutique quand il est payable.
 - **On tape sur les notes : la note sonne et rapporte des pans** (formule §8.2).
 - **Reconnaissance au vol — Décidé.** On joue librement ; quand la suite de notes jouées
   reproduit un pattern assigné dans le Sac, le jeu le reconnaît et paie son bonus. Plus de
@@ -209,7 +212,9 @@ actif** (pas ceux des autoclickers : décidé, §8.2).
 
 ## 7. Boutique — 4 familles
 
-En tête : le bandeau du lieu de production. Toute la Boutique prend l'ambiance du lieu (§2.3).
+En tête : le bandeau du lieu de production, puis le **prochain spot** (le prochain lieu de
+jeu et son prix) : les deux côtés de la double histoire se lisent l'un sous l'autre, quel que
+soit le rayon ouvert. Toute la Boutique prend l'ambiance du lieu de production (§2.3).
 
 ### 7.1 Atelier — la production idle
 
@@ -624,3 +629,6 @@ améliorations de savoir-faire, prestige, PWA / app.
 - **2026-12-09** — Livraison « atelier crayon » : pan version jeu (contour appuyé, coque
   opaque) et son ombre animée, rue au format jeu 1440 × 2340, maquette mobile ; le pan flotte
   devant la ligne de sol du décor. Outils de l'artisan rangés dans `docs/assets-sources/`.
+- **2026-12-09** — Écran de jeu dégagé (demande de l'artisan) : plus d'étiquette du lieu ; le
+  prochain spot passe en tête de la Boutique, avec une pastille sur l'onglet quand il est
+  payable. Mégot de la rue réduit.

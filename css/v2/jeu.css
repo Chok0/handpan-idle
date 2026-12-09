@@ -72,6 +72,14 @@ button { font: inherit; color: inherit; }
   background: transparent; color: var(--texte-2); font-weight: 600; font-size: 0.85rem; cursor: pointer;
 }
 .onglets button[aria-selected="true"] { background: var(--accent); color: #2b1a0c; }
+/* Pastille : le prochain spot est payable (il est dans la Boutique). */
+.onglets button { position: relative; }
+.onglets button.a-signal::after {
+  content: ''; position: absolute; top: 5px; right: 12px; width: 9px; height: 9px; border-radius: 50%;
+  background: #f2b45a; box-shadow: 0 0 0 2px rgba(20, 15, 10, 0.85); animation: d-signal 1.6s ease-in-out infinite;
+}
+@keyframes d-signal { 50% { transform: scale(1.35); } }
+.onglets button.a-signal[aria-selected="true"]::after { display: none; } /* on y est déjà */
 
 /* --- Panneaux ---------------------------------------------------------------------------- */
 .panneaux {
@@ -160,29 +168,11 @@ button { font: inherit; color: inherit; }
   --h-dessin: max(100cqh, 100cqw * var(--ratio-decor));
   --y-sol: clamp(52cqh, 100cqh - (1 - var(--sol)) * var(--h-dessin), 80cqh);
   --y-pan: calc(var(--y-sol) + 5cqh); /* bas de la coque */
-  --pan: clamp(200px, min(84cqw, (var(--y-pan) - 150px) / 0.98), 440px);
+  --pan: clamp(200px, min(84cqw, (var(--y-pan) - 110px) / 0.98), 440px); /* sous le compteur */
   position: relative; z-index: 1; height: 100%;
-  display: grid; grid-template-rows: auto auto 1fr auto;
+  display: grid; grid-template-rows: auto 1fr auto;
   padding: var(--haut) 12px var(--bas);
 }
-.affiche { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.affiche__ici {
-  margin: 0; padding: 0.3rem 0.6rem; border-radius: 8px;
-  background: rgba(20, 15, 10, 0.62); color: #fff3e0; font-size: 0.8rem; display: inline-flex; gap: 0.3rem; align-items: center;
-}
-.affiche__suivant {
-  display: grid; text-align: left; gap: 0.05rem; max-width: 52%;
-  padding: 0.4rem 0.7rem; border-radius: 6px; border: 1px solid rgba(0, 0, 0, 0.3);
-  background: linear-gradient(180deg, #f8edd5, #e9d6ae); color: #3a2614;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); transform: rotate(1.2deg); cursor: pointer;
-}
-.affiche__suivant small { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
-.affiche__suivant strong { font-family: var(--titre); font-size: 0.95rem; }
-.affiche__suivant span { font: 700 0.8rem var(--chiffres); }
-.affiche__suivant:disabled { opacity: 0.72; cursor: default; }
-.affiche__suivant.is-abordable { animation: d-appel 1.6s ease-in-out infinite; }
-@keyframes d-appel { 50% { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(242, 180, 90, 0.55); } }
-.affiche__fin { color: #fff; font-family: var(--titre); }
 .boost { justify-self: center; padding: 0.25rem 0.7rem; border-radius: 999px; background: #c0392b; color: #fff; font: 700 0.8rem var(--chiffres); }
 
 .pan-zone {
@@ -243,7 +233,7 @@ button { font: inherit; color: inherit; }
 .metro-led { width: 12px; height: 12px; border-radius: 50%; background: #4a3b2c; border: 1px solid rgba(255, 255, 255, 0.3); }
 .metro-led.is-temps { background: #7cf0c9; box-shadow: 0 0 10px #7cf0c9; }
 
-.macros { grid-row: 4; display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 2px; scrollbar-width: none; justify-content: center; }
+.macros { grid-row: -2; display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 2px; scrollbar-width: none; justify-content: center; }
 .macros::-webkit-scrollbar { display: none; }
 .macros__vide { margin: 0; padding: 0.35rem 0.7rem; border-radius: 8px; background: rgba(20, 15, 10, 0.55); color: #f0e2cc; font-size: 0.78rem; }
 .macro {
@@ -262,7 +252,7 @@ button { font: inherit; color: inherit; }
 .macro.is-recharge { opacity: 0.7; }
 
 /* --- Toasts et modale -------------------------------------------------------------------- */
-.toasts { position: fixed; top: calc(var(--haut) + 54px); left: 50%; transform: translateX(-50%); z-index: 50; width: min(86vw, 400px); display: grid; gap: 6px; pointer-events: none; }
+.toasts { position: fixed; top: calc(var(--haut) + 6px); left: 50%; transform: translateX(-50%); z-index: 50; width: min(86vw, 400px); display: grid; gap: 6px; pointer-events: none; }
 .toast { pointer-events: auto; cursor: pointer; }
 .toast {
   padding: 0.6rem 0.8rem; border-radius: 10px; background: rgba(28, 21, 14, 0.94); border: 1px solid var(--bord);
@@ -332,6 +322,10 @@ select { min-height: 42px; padding: 0 0.6rem; border-radius: 8px; border: 1px so
 .rayons { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; padding: 8px 12px; overflow-x: auto; background: var(--b-fond); border-bottom: 1px solid var(--b-bord); scrollbar-width: none; }
 .rayons button { flex: 0 0 auto; min-height: 38px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--b-bord); background: transparent; color: var(--b-texte); font-weight: 600; font-size: 0.84rem; cursor: pointer; }
 .rayons button[aria-selected="true"] { background: var(--b-accent); border-color: var(--b-accent); color: #1a120a; }
+.spot { padding: 12px 12px 2px; }
+.spot h3 { margin: 0 0 0.5rem; font: 700 0.72rem var(--corps); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muet); }
+.spot .offre { margin-bottom: 0; }
+.spot__fin { margin: 0; padding: 4px 4px 8px; font-family: var(--titre); }
 .panneau--boutique .panneau__contenu { padding-top: 12px; }
 .groupe { margin-bottom: 1.2rem; }
 .groupe--info p { margin: 0.2rem 0; font-size: 0.86rem; }
