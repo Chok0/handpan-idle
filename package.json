@@ -14,7 +14,8 @@
     "readiness": "node tests/readiness/run-readiness.mjs",
     "v2:simuler": "node tests/simulation/v2/simuler.mjs --rapport docs/equilibrage-v2-simulation.md",
     "v2:calibrer": "node tests/simulation/v2/calibrer.mjs && node tests/simulation/v2/simuler.mjs --rapport docs/equilibrage-v2-simulation.md",
-    "v2:pan": "node scripts/v2/importer-pan.mjs"
+    "v2:pan": "node scripts/v2/importer-pan.mjs",
+    "v2:decors": "node scripts/v2/importer-decors.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",

@@ -390,6 +390,33 @@ progression avant un reset ».
 - **Serveur de dev** : sert `index.html` pour un dossier (`/v2/` → `/v2/index.html`), comme
   GitHub Pages, et les types MIME des images, polices et sons.
 
+## V2 — handpan v4 et décor de rue dessiné (SVG de l'artisan)
+
+- **Handpan v4 = la référence.** Il remplace la v3 dans `docs/assets-sources/pan/` (même
+  structure : clipPath c1…c10, calques, `surface`). Couronne en zigzag, ding horizontal.
+- **Le calque « fond » est vide en v4** et la peinture ne couvre qu'à ~80 % (filtre
+  `pigment`) : posé tel quel, le pan laisse voir le décor. L'importeur glisse sous la
+  peinture un **disque blanc** à la forme du pan (coque + jupe, r = 375) — la page blanche sur
+  laquelle l'artisan le voit dans Inkscape. Si un papier revient dans « fond », c'est lui qui
+  est découpé. Effet secondaire : l'alpha est net (0 ou 255), les WebP passent de ~470 Ko
+  à 77-98 Ko.
+- **Numérotation déduite du dessin**, plus de taille seule : les champs décroissent en
+  zigzag gauche / droite depuis le bas (4, 6, 1, 8, 2, 9, 3, 7, 5 dans les identifiants du
+  SVG). Deux tests le gardent : tailles décroissantes, côtés alternés. Les tablatures
+  (positions D, 1…9) ne changent pas : seul le champ dessiné qui porte chaque note change.
+- **Décors dessinés : un SVG par lieu** (`docs/assets-sources/decors/<lieu>.svg`), importé par
+  `scripts/v2/importer-decors.mjs` (`npm run v2:decors`) en un WebP opaque (2 000 px de haut,
+  posé sur blanc, même raison que le pan) + un petit WebP rogné par **calque animé**, et
+  `src/data/v2/decors-dessines.js`. Un calque animé est reconnu à son identifiant Inkscape
+  (`herbe` → effet `vent`) ; le jeu le replace dans le dessin et l'anime en CSS autour de sa
+  base (`transform-box: view-box`). Pourquoi pas le SVG en direct : 350 Ko de traits filtrés,
+  re-filtrés à chaque image sur mobile.
+- **Cadrage** : le dessin est cadré bas-centré et rogné sur les côtés (`xMidYMax slice`) ; sur
+  un téléphone on voit ~63 % de sa largeur, sur la colonne desktop presque tout.
+- **La parallaxe par calques déclarés à la main est retirée** (aucun lieu ne l'utilisait) ; si
+  un décor arrive dessiné en plans de profondeur, elle se branche dans le même importeur.
+- La peinture de la rue (croquis 03) n'est plus dans le jeu ; elle reste dans `docs/croquis/`.
+
 ## V2 — le handpan illustré (SVG de l'artisan, trois finitions)
 
 - **Remplace l'essai « trait de crayon »** (section suivante), jugé peu satisfaisant.

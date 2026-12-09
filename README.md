@@ -22,6 +22,8 @@ fonctionne aussi en V2 : `/v2/?dev`.
 - Graphismes à produire : `docs/DIRECTION_ARTISTIQUE.md`.
 - Handpan : l'illustration de l'artisan (`docs/assets-sources/pan/handpan-*.svg`) ; après une
   retouche, `npm run v2:pan` régénère la géométrie des zones de frappe et les images du jeu.
+- Décors dessinés : un SVG par lieu (`docs/assets-sources/decors/<lieu>.svg`) ; après une
+  retouche ou un nouveau lieu, `npm run v2:decors` régénère les images du jeu.
 
 ## Mode dev (équilibrage)
 

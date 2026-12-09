@@ -5,8 +5,8 @@
 // géométrie). Le script :
 //   1. lit la géométrie des notes dans le SVG (les clipPath c1…c10 : contour du champ et de la
 //      fossette, avec leur rotation) et écrit src/data/v2/disposition-pan.js ;
-//   2. découpe le calque « Fond papier » à la forme de la coque (le pan reste opaque mais
-//      flotte au-dessus du décor) et pré-rend chaque
+//   2. glisse un support opaque sous la peinture, à la forme du pan (le pan reste opaque mais
+//      flotte au-dessus du décor), et pré-rend chaque
 //      finition en WebP transparent 920 px (ressources/v2/pan/handpan-<finition>.webp) :
 //      les filtres de texture du SVG sont lourds, une image se dessine sans coût sur mobile.
 //
@@ -46,16 +46,20 @@ export function lireGeometrie(svg) {
 }
 
 /**
- * Le style aquarelle de l'artisan pose des pigments translucides SUR le papier : sans papier,
- * le pan devient transparent (on voit le décor à travers). On garde donc le calque « Fond
- * papier », mais découpé à la forme de la coque (+ le rebord) : opaque dedans, transparent
- * autour, le pan flotte au-dessus du décor.
+ * Le style aquarelle de l'artisan pose des pigments translucides (≈ 80 % d'opacité) : seul,
+ * le pan laisse voir le décor à travers. Dans Inkscape, on le voit sur la page blanche. On
+ * glisse donc sous la peinture un support opaque découpé à la forme du pan (coque + jupe) :
+ * opaque dedans, transparent autour, le pan flotte au-dessus du décor sans changer de teinte.
+ *   - calque « fond » vide (version 4) → un disque blanc, comme la page d'Inkscape ;
+ *   - calque « fond » peint (papier, version 3) → ce papier, découpé à la même forme.
+ * `marge` : de la coque (clipPath « surface ») au bord extérieur de la jupe peinte.
  */
-export function papierSousLaCoque(svg, marge = 9) {
+export function supportSousLaCoque(svg, marge = 17.7) {
   const s = svg.match(/<clipPath id="surface"><circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
   const [cx, cy, r] = [s[1], s[2], Number(s[3]) + marge];
+  const disque = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/>`;
   return svg.replace(/<g id="fond"([^>]*)>/,
-    `<defs><clipPath id="fond-coque"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs><g id="fond"$1 clip-path="url(#fond-coque)">`);
+    `<defs><clipPath id="fond-coque"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs><g id="fond"$1 clip-path="url(#fond-coque)">${disque}`);
 }
 
 function ecrireDonnees({ coque, champs }, finitions) {
@@ -79,7 +83,7 @@ export function imageFinition(id) {
 }
 
 async function rasteriser(page, svg) {
-  const b64 = Buffer.from(papierSousLaCoque(svg)).toString('base64');
+  const b64 = Buffer.from(supportSousLaCoque(svg)).toString('base64');
   return page.evaluate(async ({ b64, taille }) => {
     const img = new Image();
     img.src = `data:image/svg+xml;base64,${b64}`;

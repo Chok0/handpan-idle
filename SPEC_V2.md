@@ -95,8 +95,9 @@ qui travaille sans vous.
 
 - **Côté jeu** : le décor du lieu courant occupe l'écran de jeu ; le **handpan flotte
   au-dessus**. La rue a sa plaque d'égout (confirmé). **Tous les décors sont animés**
-  (demande de l'artisan) : le code anime des calques fixes (parallaxe, particules, lumières),
-  voir `docs/DIRECTION_ARTISTIQUE.md`.
+  (demande de l'artisan) : le code anime le dessin (calques animés comme l'herbe de la rue,
+  particules, lumières), voir `docs/DIRECTION_ARTISTIQUE.md`. La rue miteuse est dessinée
+  (SVG de l'artisan, son herbe ondule au vent) ; les 10 autres lieux sont des placeholders.
 - **Côté production** : un **bandeau d'introduction** en tête de la Boutique montre le lieu
   de production, et **l'ambiance graphique de toute la Boutique change à chaque
   déménagement** : atelier en bois bricolé, DIY, un peu de travers → … → panneaux métalliques
@@ -429,11 +430,11 @@ récompense du joueur qui joue.
 
 - Tous les instruments ont 10 notes (exigences PANArt). Notes supplémentaires : extension
   future.
-- **Disposition et rendu — l'illustration de l'artisan** : un ding ovale au centre et une
-  couronne de **9** notes de tailles différentes (pas de note au-dessus du ding, contrairement
-  à ma première proposition). Le jeu affiche l'illustration SVG de l'artisan
-  (`docs/assets-sources/pan/`), en trois finitions au choix dans le Sac : **nitruré** (par
-  défaut), **ember**, **inox**. Les zones de frappe sont lues dans le SVG lui-même (les
+- **Disposition et rendu — l'illustration de l'artisan** (version 4, corrigée) : un ding
+  ovale, plus large que haut, au centre et une couronne de **9** notes en zigzag, de la plus
+  grande (en bas) à la plus petite (en haut). Les 10 notes sont le ding + 9 : pas de cyclope.
+  Le jeu affiche l'illustration SVG de l'artisan (`docs/assets-sources/pan/`), en trois
+  finitions au choix dans le Sac : **nitruré** (par défaut), **ember**, **inox**. Les zones de frappe sont lues dans le SVG lui-même (les
   contours de chaque champ et de chaque fossette) : dessin et frappe coïncident. Après une
   retouche dans Inkscape, `npm run v2:pan` régénère géométrie et images.
 - Le premier essai (le trait de crayon du croquis 04 posé sur un bronze vectoriel) a été jugé
@@ -446,12 +447,11 @@ récompense du joueur qui joue.
 - **Corrigé en V2** : le « C Sabye » du build V1 avait les intervalles d'un Kurd (mineur). Le
   catalogue donne un Sabye majeur (E / B C♯ D♯ E F♯ G♯ B C♯), avec la quinte en note 1 (et non
   la quarte, comme je l'avais écrit à tort) : c'est cette version qu'utilise la V2.
-- **Numérotation (proposition, à confirmer)** : du plus grand champ (le plus grave) au plus
-  petit — 1 en bas à gauche, 2 à gauche, 3 en haut à gauche, 4 en bas, 5 en haut, 6 en bas à
-  droite, 7 à droite en bas, 8 en haut à droite, 9 à droite. Une seule ligne à changer
-  (`ORDRE_CHAMPS`, dans `src/data/v2/numerotation-pan.js`) pour renuméroter tout le jeu.
-- **Ouvert** : où est la « cyclope » sur ce dessin ? Si c'est l'une des 9 notes de la
-  couronne, laquelle (pour la numéroter en conséquence) ?
+- **Numérotation — lue sur le dessin v4** : les champs y décroissent en zigzag, en alternant
+  gauche / droite depuis le bas, comme sur un vrai pan. 1 en bas (côté gauche), 2 en bas à
+  droite, 3 à gauche, 4 à droite, 5 à gauche, 6 à droite en haut, 7 en haut à gauche, 8 en
+  haut à droite, 9 en haut. Une seule ligne à changer (`ORDRE_CHAMPS`, dans
+  `src/data/v2/numerotation-pan.js`) pour renuméroter tout le jeu.
 
 ## 11. Technique, mobile, accessibilité
 
@@ -518,7 +518,7 @@ Chaque phase a un critère « Done si » vérifié par un test automatisé, comm
 | Phase | Contenu | Done si | État |
 |---|---|---|---|
 | V2-0 Socle | état V2, sauvegarde v2, migration V1, moteur branché sur `economie.js` | les gains du moteur égalent les formules de `economie.js` ; sauvegarder puis recharger rend la même partie | ✅ |
-| V2-1 Instrument | pan 10 notes d'après le croquis 04, numérotation, frappe = gain, multi-touch | une frappe sur chaque note rapporte ; le pan a 10 notes | ✅ |
+| V2-1 Instrument | pan 10 notes, l'illustration de l'artisan, numérotation, frappe = gain, multi-touch | une frappe sur chaque note rapporte ; le pan a 10 notes | ✅ |
 | V2-2 Navigation | panneaux Sac ⇠ Handpan ⇢ Boutique, desktop côte à côte | les onglets changent de panneau ; taper une note ne fait pas glisser | ✅ |
 | V2-3 Boutique | les 4 rayons, tous les objets au prix calibré, verrous | chaque objet de `economie.js` s'achète à son prix, pas avant son déblocage | ✅ |
 | V2-4 Sac | emplacements, assignation libre, retrait annoncé au changement d'instrument | assigner un accompagnateur change le gain de la frappe suivante | ✅ |
@@ -553,8 +553,8 @@ améliorations de savoir-faire, prestige, PWA / app.
 
 **Contenu à fournir par l'artisan** (les placeholders portent un \* dans le jeu)
 1. **Gammes** : confirmer la sélection et l'ordre (§7.2), les notes exactes en 10 notes
-   (la 10ᵉ note), la numérotation des 9 champs du croquis 04 et la place de la « cyclope »,
-   le ding de chaque gamme si une tonalité doit être imposée.
+   (la 10ᵉ note), le ding de chaque gamme si une tonalité doit être imposée. La numérotation
+   est lue sur le dessin v4 (zigzag) : à confirmer d'un coup d'œil dans le jeu.
 2. **Patterns** : les tablatures (positions + rythme) — 7 patterns sur 11 sont provisoires.
 3. **Morceaux** : les vrais morceaux (suite de patterns + gamme + tonalité), dont *New York*
    (Sam Maher, C♯ Kurd 9) et *L'Internationale* ; l'accord des artistes pour les morceaux
@@ -618,3 +618,6 @@ améliorations de savoir-faire, prestige, PWA / app.
 - **2026-12-08** — L'artisan fournit une illustration SVG du handpan en trois finitions
   (nitruré, ember, inox) : elle devient le handpan du jeu (géométrie lue dans le SVG, images
   pré-rendues, papier gardé sous la coque pour que l'aquarelle reste opaque).
+- **2026-12-09** — Handpan v4 corrigé (couronne en zigzag, ding horizontal, sans papier) :
+  numérotation lue sur le dessin, support blanc sous la coque. Décor de la rue miteuse
+  dessiné en SVG : importé (`npm run v2:decors`), herbe animée au vent.

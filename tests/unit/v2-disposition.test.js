@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { CHAMPS, COQUE, FINITIONS, imageFinition } from '../../src/data/v2/disposition-pan.js';
 import { ORDRE_CHAMPS } from '../../src/data/v2/numerotation-pan.js';
 import { positionsNotes, FINITIONS_PAN } from '../../src/v2/ui/handpan.js';
-import { lireGeometrie, papierSousLaCoque } from '../../scripts/v2/importer-pan.mjs';
+import { lireGeometrie, supportSousLaCoque } from '../../scripts/v2/importer-pan.mjs';
 
 const SOURCES = 'docs/assets-sources/pan';
 const taille = (c) => (c.ext.rx + c.ext.ry) / 2;
@@ -22,10 +22,10 @@ describe('Handpan illustré (SVG de l\'artisan)', () => {
     for (const f of FINITIONS_PAN) expect(FINITIONS).toContain(f.id);
   });
 
-  it('le papier est découpé à la coque : pan opaque, transparent autour', () => {
+  it('un support opaque à la forme du pan : pan opaque, transparent autour', () => {
     const svg = readFileSync(`${SOURCES}/handpan-inox.svg`, 'utf8');
-    const decoupe = papierSousLaCoque(svg);
-    expect(decoupe).toMatch(/<g id="fond"[^>]*clip-path="url\(#fond-coque\)"/);
+    const decoupe = supportSousLaCoque(svg);
+    expect(decoupe).toMatch(/<g id="fond"[^>]*clip-path="url\(#fond-coque\)"><circle [^>]*fill="#fff"/);
     expect(decoupe).toContain('<clipPath id="fond-coque"><circle');
     expect(decoupe).toContain('id="notes"');
   });
@@ -53,9 +53,17 @@ describe('Handpan illustré (SVG de l\'artisan)', () => {
     }
   });
 
-  it('numérotation proposée : du plus grand champ (grave) au plus petit (aigu)', () => {
+  it('numérotation : du plus grand champ (grave) au plus petit (aigu)…', () => {
     const couronne = ORDRE_CHAMPS.slice(1).map((id) => taille(CHAMPS[id]));
     for (let i = 1; i < couronne.length; i++) expect(couronne[i]).toBeLessThanOrEqual(couronne[i - 1] + 1e-9);
+  });
+
+  it('… en zigzag : les notes alternent gauche / droite et montent depuis le bas', () => {
+    const couronne = ORDRE_CHAMPS.slice(1).map((id) => CHAMPS[id].ext);
+    const cotes = couronne.map((c) => Math.sign(c.x - COQUE.x));
+    for (let i = 1; i < cotes.length; i++) expect(cotes[i], ORDRE_CHAMPS[i + 1]).toBe(-cotes[i - 1]);
+    expect(couronne[0].y).toBeGreaterThan(COQUE.y + COQUE.ry * 0.6); // note 1 : en bas
+    expect(couronne[8].y).toBeLessThan(COQUE.y - COQUE.ry * 0.6); // note 9 : en haut
   });
 
   it('les positions en pixels suivent la taille du pan', () => {

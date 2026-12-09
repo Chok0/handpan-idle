@@ -118,8 +118,9 @@ export const MULT_PAR_GAMME = 1.45;
 export const MULT_PAR_TONALITE = 1.2;
 
 // Sélection PROPOSÉE dans le catalogue Mistral Pans (février 2026), à confirmer par
-// l'artisan. intervalles = demi-tons depuis le ding : [ding, 8 notes de couronne, cyclope].
-// La 10e note (cyclope) prolonge la gamme d'un degré au-dessus de la plus aiguë (à confirmer).
+// l'artisan. intervalles = demi-tons depuis le ding : [ding, 9 notes de couronne].
+// Les gammes du catalogue en 9 notes (ding + 8) sont prolongées d'un degré au-dessus de la
+// plus aiguë pour la 9e note de couronne (pas de cyclope sur le pan dessiné ; à confirmer).
 export const GAMMES = [
   { id: 'kurd', nom: 'Kurd', toniqueCatalogue: 'D', intervalles: [0, 7, 8, 10, 12, 14, 15, 17, 19, 20], collection: 'Débutants · Mineur', caractere: 'La référence. Mineur complet, riche, intuitif.', cout: 0 },
   { id: 'amara', nom: 'Amara', toniqueCatalogue: 'D', intervalles: [0, 7, 10, 12, 14, 15, 17, 19, 22, 24], collection: 'Débutants · Mineur', caractere: 'Mineur allégé, sans sixte mineure. Très facile.', cout: prix('gamme:amara', 300) },
@@ -188,7 +189,7 @@ export const NIVEAUX_PATTERN = {
   3: { notes: 16, mult: 12, rechargeS: 20, toleranceRythme: 0.25 },
 };
 
-// Tablature : 'D' = ding, 1-8 = couronne (du grave à l'aigu), 9 = cyclope.
+// Tablature : 'D' = ding, 1-9 = couronne (du grave à l'aigu, numéros dessinés sur le pan).
 // rythme : durées entre deux notes, en temps (1 = noire, 0.5 = croche, 0.25 = double).
 // Les noms suivis de « * » et leurs tablatures sont des PLACEHOLDERS à remplacer.
 export const PATTERNS = [

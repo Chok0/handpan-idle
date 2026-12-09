@@ -139,7 +139,7 @@ export class MoteurV2 {
 
   /**
    * Frappe une note. Retourne { gain, enRythme, patterns: [{ id, bonus }], morceau }.
-   * `index` : 0 = ding, 1-8 = couronne, 9 = cyclope.
+   * `index` : 0 = ding, 1-9 = couronne du grave à l'aigu.
    */
   frapper(index, maintenant = Date.now()) {
     const enRythme = this.estEnRythme(maintenant);

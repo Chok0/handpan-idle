@@ -7,7 +7,7 @@ const NOMS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 // Le ding se place entre La2 et Sol♯3 : registre usuel des dings de handpan.
 const DING_MIN_MIDI = 45; // A2
 
-/** Étiquettes de tablature des 10 champs : ding, couronne du grave à l'aigu, cyclope. */
+/** Étiquettes de tablature des 10 champs : ding, puis couronne de 9 notes du grave à l'aigu. */
 export const POSITIONS = ['D', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 export function midiDuDing(tonalite) {
@@ -29,7 +29,7 @@ export function getGamme(id) {
   return g;
 }
 
-/** Les 10 notes de l'instrument : [{ position, nom, midi }], index 0 = ding, 9 = cyclope. */
+/** Les 10 notes de l'instrument : [{ position, nom, midi }], index 0 = ding, 1-9 = couronne. */
 export function notesInstrument(gammeId, tonalite) {
   const ding = midiDuDing(tonalite);
   return getGamme(gammeId).intervalles.map((iv, i) => ({
