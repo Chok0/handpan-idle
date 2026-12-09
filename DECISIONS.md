@@ -390,6 +390,23 @@ progression avant un reset ».
 - **Serveur de dev** : sert `index.html` pour un dossier (`/v2/` → `/v2/index.html`), comme
   GitHub Pages, et les types MIME des images, polices et sons.
 
+## V2 — écran de jeu dégagé : le prochain spot passe dans la Boutique
+
+- **Demande de l'artisan** : retirer l'étiquette du lieu (le décor le montre) et sortir le
+  « Prochain spot » de l'écran de jeu, où il prenait trop de place.
+- **Où le mettre** : en tête de la Boutique, sous le bandeau de l'atelier et au-dessus des
+  rayons, donc visible quel que soit le rayon. C'est là que se font tous les achats, et les
+  deux trajectoires de la double histoire (atelier qui s'assombrit, spots qui
+  s'embellissent) s'y lisent l'une sous l'autre. Même carte que les autres offres.
+- **Garder l'envie d'avancer sans encombrer le jeu** : une pastille sur l'onglet Boutique
+  (téléphone) quand le prochain spot est payable ; elle s'efface dans la Boutique. Sur
+  ordinateur, la Boutique est toujours à l'écran.
+- La place libérée en haut : les messages remontent sous le compteur, et le pan peut grandir
+  là où la hauteur le limitait (colonne de jeu sur ordinateur : 385 → 440 px). Sur téléphone
+  en portrait, c'est la largeur qui le limite : la taille de la maquette ne change pas.
+- Le mégot de la rue est réduit à 60 % dans le générateur de l'artisan (`MEG`), le reste du
+  décor reste identique à l'octet.
+
 ## V2 — livraison « atelier crayon » : pan jeu, ombre, rue 1440 × 2340, maquette
 
 - **Le jeu affiche le pan « jeu »** (`pan_jeu.py` de l'artisan) : même géométrie que la v4

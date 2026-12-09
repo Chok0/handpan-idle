@@ -233,15 +233,26 @@ export function vueSac(moteur) {
 
 // -- Panneau de jeu --------------------------------------------------------------------------
 
-export function vueAffiche(moteur) {
-  const e = moteur.etat;
-  const lieu = E.LIEUX_JEU[e.lieuJeu];
-  const suivant = moteur.offres().find((o) => o.famille === 'lieu de jeu' && o.statut === 'dispo');
-  const abordable = suivant && e.pans >= suivant.prix;
-  return `<p class="affiche__ici">${icone('lieu')} ${esc(lieu.nom)}</p>
-    ${suivant ? `<button type="button" class="affiche__suivant${abordable ? ' is-abordable' : ''}" data-acheter="${esc(suivant.cle)}" ${abordable ? '' : 'disabled'}>
-      <small>Prochain spot</small><strong>${esc(suivant.nom)}</strong><span>${pans(suivant.prix)} ♫</span>
-    </button>` : '<p class="affiche__fin">Vous jouez au sommet du monde.</p>'}`;
+/** Le prochain lieu de jeu, s'il en reste un à acheter. */
+function prochainSpot(moteur) {
+  return moteur.offres().find((o) => o.famille === 'lieu de jeu' && o.statut === 'dispo') || null;
+}
+
+/** Vrai quand le prochain lieu de jeu est payable (pastille sur l'onglet Boutique). */
+export function spotAbordable(moteur) {
+  const s = prochainSpot(moteur);
+  return !!s && moteur.etat.pans >= s.prix;
+}
+
+/**
+ * En tête de la Boutique, sous l'atelier : le prochain lieu de jeu. L'écran de jeu reste
+ * dégagé (le décor dit déjà où l'on joue) ; les deux côtés de la double histoire, atelier et
+ * spot, se lisent l'un sous l'autre.
+ */
+export function vueProchainSpot(moteur) {
+  const s = prochainSpot(moteur);
+  if (!s) return '<p class="spot__fin">Vous jouez au sommet du monde.</p>';
+  return `<h3>Prochain spot</h3>${carteOffre(s, moteur.etat.pans)}`;
 }
 
 export function vueMacros(moteur, maintenant = Date.now()) {

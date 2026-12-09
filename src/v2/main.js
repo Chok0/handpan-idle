@@ -7,7 +7,7 @@ import { nomInstrument } from './engine/instrument.js';
 import { AudioV2 } from './audio/audio.js';
 import { HandpanV2 } from './ui/handpan.js';
 import { monterDecor } from './ui/decors.js';
-import { RAYONS, vueBandeau, vueRayon, vueSac, vueAffiche, vueMacros, nomObjet } from './ui/vues.js';
+import { RAYONS, vueBandeau, vueRayon, vueSac, vueProchainSpot, spotAbordable, vueMacros, nomObjet } from './ui/vues.js';
 import { pans, duree, esc } from './ui/format.js';
 import { bootDevV2 } from './dev/adaptateur-v2.js';
 
@@ -121,6 +121,7 @@ function rendreRayons() {
   poser($('rayons'), RAYONS.map((r) => `<button type="button" role="tab" data-rayon="${r.id}" aria-selected="${r.id === rayon}">${r.nom}</button>`).join(''));
 }
 
+const ongletBoutique = document.querySelector('.onglets [data-panneau="boutique"]');
 function rendre() {
   const lieuProd = E.LIEUX_PROD[moteur.etat.lieuProd].id;
   const classe = `panneau panneau--boutique theme-${lieuProd}`;
@@ -129,7 +130,8 @@ function rendre() {
   rendreRayons();
   poser($('rayon'), vueRayon(moteur, rayon));
   poser($('sac'), vueSac(moteur));
-  poser($('affiche'), vueAffiche(moteur));
+  poser($('spot'), vueProchainSpot(moteur));
+  ongletBoutique.classList.toggle('a-signal', spotAbordable(moteur));
   monterInstrument();
   monterDecorLieu();
 }
