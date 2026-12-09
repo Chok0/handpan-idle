@@ -156,6 +156,8 @@ qui travaille sans vous.
   | Studio | les patterns |
 
 - **Décidé** : la plaque du compteur (trapèze, façon enseigne) est commune à tous les panneaux.
+  Dessinée par l'artisan, elle prend le métal du pan (nitruré ou bronze) et porte la pièce
+  Pancoin ; le symbole ₱ accompagne toutes les sommes.
 
 ## 5. Écran Jeu
 
@@ -632,3 +634,6 @@ améliorations de savoir-faire, prestige, PWA / app.
 - **2026-12-09** — Écran de jeu dégagé (demande de l'artisan) : plus d'étiquette du lieu ; le
   prochain spot passe en tête de la Boutique, avec une pastille sur l'onglet quand il est
   payable. Mégot de la rue réduit.
+- **2026-12-09** — Pancoin (pièce, icône, symbole ₱) et plaque du compteur dessinés par
+  l'artisan, en nitruré et bronze : la plaque prend le métal du pan, ₱ remplace ♫ dans les
+  sommes, la pièce sert aussi d'icône d'onglet et d'écran d'accueil.

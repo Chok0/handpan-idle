@@ -117,9 +117,16 @@ pictos au trait les remplacent.
 
 ### 3.4 Interface (priorité 3)
 
-- **La plaque-enseigne du compteur** (croquis 01-02) : un trapèze en bois ou métal,
-  dessiné en 3 morceaux (gauche, centre étirable, droite) pour s'adapter à la longueur du
-  nombre.
+- **La plaque-enseigne du compteur** : ✅ tes bandeaux `bandeau_nitrure.svg` et
+  `bandeau_bronze.svg` (1000 × 230), dans `docs/assets-sources/interface/`. La plaque prend
+  le métal du pan (ember → bronze, nitruré et inox → nitruré). Le jeu la coupe lui-même en
+  3 tranches (ailes 0-300 et 700-1000, centre 300-700 étiré sous le nombre) : garder la
+  partie entre 300 et 700 droite, sans motif qui souffrirait d'être étiré. Un nouveau métal =
+  un nouveau `bandeau_<metal>.svg`, puis l'associer à une finition dans `FINITIONS_PAN`.
+- **Le Pancoin** : ✅ `pancoin_logo.svg` (trait fin, pour les grandes tailles : la modale du
+  retour hors-ligne), `pancoin_logo_icone.svg` (trait épais, pour les petites : la plaque du
+  compteur, l'onglet du navigateur, l'écran d'accueil), `pancoin_symbole.svg` (le ₱ d'une
+  couleur, à côté de chaque somme ; il prend la couleur du texte).
 - **Le handpan** : ✅ c'est ta version « jeu » de la v4 (`docs/assets-sources/pan/handpan-*.svg`,
   générée par `pan_jeu.py`), en trois finitions au choix dans le Sac (nitruré par défaut,
   ember, inox), avec son ombre dessinée à part (`pan/ombre.svg`) que le jeu anime sous lui.
@@ -139,6 +146,9 @@ pictos au trait les remplacent.
   chaque calque animé à part, et le jeu remplace le placeholder du lieu. Rien d'autre à
   déclarer, sauf la ligne de sol (`ligneSol`). La rue pèse 235 Ko + 4 Ko d'herbe.
 - Handpan : `npm run v2:pan` après une retouche (voir 3.4).
+- Interface (plaque, Pancoin) : déposer le SVG par-dessus l'ancien dans
+  `docs/assets-sources/interface/` en gardant son nom, puis `npm run v2:interface`
+  (≈ 125 Ko au total : 3 tranches par plaque, pièces, icônes, symbole).
 
 ## 5. Méthode proposée
 

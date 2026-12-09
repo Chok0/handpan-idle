@@ -33,11 +33,28 @@ test.describe('V2-0 / V2-1 — Socle et instrument', () => {
     })).toBe(true);
     await page.locator('.v2-note--ding').click({ force: true });
     await expect.poll(() => pans(page)).toBeGreaterThan(0);
+    // La plaque du compteur : le bandeau dessiné, dans le métal du pan, et la pièce Pancoin.
+    await expect(page.locator('.plaque')).toHaveAttribute('data-metal', 'nitrure');
+    expect(await page.locator('.plaque__enseigne').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('bandeau-nitrure-centre.webp');
+    expect(await page.locator('.plaque__piece').evaluate((img) => img.complete && img.naturalWidth)).toBe(128);
+    await expect(page.locator('#compteur')).not.toHaveText('0');
     const avant = await pans(page);
     await page.evaluate(() => window.PanIdleV2.moteur.sauvegarder());
     await page.reload();
     await page.waitForFunction(() => window.PanIdleV2?.moteur);
     expect(await pans(page)).toBeGreaterThanOrEqual(avant);
+  });
+
+  test('la finition Ember forge la plaque en bronze ; les prix portent le symbole Pancoin', async ({ page }) => {
+    await demarrerV2(page); // grand écran : Sac, Jeu et Boutique côte à côte
+    await page.locator('[data-reglage="stylePan"]').selectOption('ember');
+    await expect(page.locator('.v2-pan__image')).toHaveAttribute('href', /handpan-ember\.webp$/);
+    await expect(page.locator('.plaque')).toHaveAttribute('data-metal', 'bronze');
+    expect(await page.locator('.plaque__enseigne').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('bandeau-bronze-gauche.webp');
+    const symbole = page.locator('#rayon .offre__prix .pancoin').first();
+    await expect(symbole).toBeVisible();
+    expect(await symbole.evaluate((e) => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage)).toContain('pancoin-symbole.svg');
+    await expect(page.locator('#rayon')).not.toContainText('♫');
   });
 
   test('une partie V1 existante donne le badge Pionnier sans être effacée', async ({ page }) => {

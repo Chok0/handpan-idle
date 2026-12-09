@@ -4,7 +4,7 @@ import * as E from '../../data/v2/economie.js';
 import { SUCCES } from '../../data/v2/recit.js';
 import { getPattern } from '../engine/moteur.js';
 import { getGamme, nomInstrument } from '../engine/instrument.js';
-import { pans, duree, esc } from './format.js';
+import { pans, duree, esc, PANCOIN } from './format.js';
 import { FINITIONS_PAN } from './handpan.js';
 
 // -- Icônes (traits simples, 24×24) — placeholders en attendant les pictos dessinés ---------
@@ -70,7 +70,7 @@ function carteOffre(o, stock) {
     ${o.statut === 'possede' ? '<span class="offre__possede">acquis</span>' : `
     <button type="button" class="offre__prix" data-acheter="${esc(o.cle)}" ${abordable ? '' : 'disabled'}
       aria-label="Acheter ${esc(o.nom)} pour ${pans(o.prix)} pans">
-      <span>${pans(o.prix)} <span class="ico-pan">♫</span></span>${manque ? `<small>${manque}</small>` : ''}
+      <span>${pans(o.prix)} ${PANCOIN}</span>${manque ? `<small>${manque}</small>` : ''}
     </button>`}
   </article>`;
 }
@@ -104,7 +104,7 @@ export function vueBandeau(moteur) {
     <div class="bandeau__texte">
       <p class="bandeau__sur">Votre atelier</p>
       <h2>${esc(lieu.nom)}</h2>
-      <p>${esc(lieu.sousTitre)} · ${pans(moteur.productionParSeconde())} ♫/s · hors-ligne ${Math.round(lieu.horsLigne * 100)} %</p>
+      <p>${esc(lieu.sousTitre)} · ${pans(moteur.productionParSeconde())} ${PANCOIN}/s · hors-ligne ${Math.round(lieu.horsLigne * 100)} %</p>
     </div>`;
 }
 
@@ -126,7 +126,7 @@ export function vueRayon(moteur, rayon) {
     const g = getGamme(gamme);
     return `<section class="groupe groupe--info">
         <h3>Votre collection</h3>
-        <p><strong>${moteur.etat.gammes.length}</strong> gamme${moteur.etat.gammes.length > 1 ? 's' : ''} × <strong>${moteur.etat.tonalites.length}</strong> tonalité${moteur.etat.tonalites.length > 1 ? 's' : ''} · valeur de note ${pans(E.valeurNote(moteur.etat))} ♫</p>
+        <p><strong>${moteur.etat.gammes.length}</strong> gamme${moteur.etat.gammes.length > 1 ? 's' : ''} × <strong>${moteur.etat.tonalites.length}</strong> tonalité${moteur.etat.tonalites.length > 1 ? 's' : ''} · valeur de note ${pans(E.valeurNote(moteur.etat))} ${PANCOIN}</p>
         <p class="muet">Tous vos instruments rapportent pareil : choisissez celui que vous jouez pour la musique (panneau Sac). En main : <strong>${esc(nomInstrument(gamme, tonalite, E.TONALITES))}</strong> — ${esc(g.caractere)}</p>
       </section>
       ${groupe('Gammes', de((o) => o.famille === 'gamme'), stock, { maxVerrouilles: 1 })}
@@ -179,7 +179,7 @@ export function vueSac(moteur) {
     return `<button type="button" class="case case--pleine" data-retirer="${i}" aria-label="Retirer ${esc(nomObjet(id))} du Sac">
       ${iconeObjet(id)}<strong>${esc(nomObjet(id))}</strong><small>${esc(sousTitreObjet(id))}${reste ? ` · repos ${Math.ceil(reste)} s` : ''}</small>
     </button>`;
-  }).join('') + prochaines.map((c) => `<div class="case case--verrouillee"><span>${c.numero}e emplacement</span><small>${pans(c.prix)} ♫ à l'Atelier</small></div>`).join('');
+  }).join('') + prochaines.map((c) => `<div class="case case--verrouillee"><span>${c.numero}e emplacement</span><small>${pans(c.prix)} ${PANCOIN} à l'Atelier</small></div>`).join('');
 
   const gammes = E.GAMMES.filter((g) => e.gammes.includes(g.id));
   const tons = E.TONALITES.filter((t) => e.tonalites.includes(t.id));

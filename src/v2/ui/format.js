@@ -1,5 +1,9 @@
 // Formatage des nombres et des durées pour l'interface V2 (français).
 
+/** Le symbole Pancoin (₱ dessiné par l'artisan), en ligne dans le texte : il prend la couleur
+ *  du texte (masque CSS, css/v2/jeu.css `.pancoin`). Décoratif : la somme se lit sans lui. */
+export const PANCOIN = '<i class="pancoin" aria-hidden="true"></i>';
+
 const SUFFIXES = [
   [1e15, ' Bd'], [1e12, ' Bn'], [1e9, ' Md'], [1e6, ' M'], [1e3, ' k'],
 ];

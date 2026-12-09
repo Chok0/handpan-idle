@@ -5,10 +5,10 @@ import { MoteurV2, getPattern } from './engine/moteur.js';
 import { indicesDuPattern } from './engine/reconnaissance.js';
 import { nomInstrument } from './engine/instrument.js';
 import { AudioV2 } from './audio/audio.js';
-import { HandpanV2 } from './ui/handpan.js';
+import { HandpanV2, metalPlaque } from './ui/handpan.js';
 import { monterDecor } from './ui/decors.js';
 import { RAYONS, vueBandeau, vueRayon, vueSac, vueProchainSpot, spotAbordable, vueMacros, nomObjet } from './ui/vues.js';
-import { pans, duree, esc } from './ui/format.js';
+import { pans, duree, esc, PANCOIN } from './ui/format.js';
 import { bootDevV2 } from './dev/adaptateur-v2.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +36,7 @@ function monterInstrument() {
   cleInstrument = cle;
   const notes = moteur.notes();
   pan.definirNotes(notes, { numeros, finition: stylePan });
+  document.querySelector('.plaque').dataset.metal = metalPlaque(stylePan);
   audio.prechargerInstrument(notes);
   $('instrument-nom').textContent = nomInstrument(gamme, tonalite, E.TONALITES);
 }
@@ -233,7 +234,7 @@ function toast(html, { classe = '', ms = 4200 } = {}) {
 
 function annoncerMorceau(m) {
   if (m.enRecharge) return toast(`<strong>${esc(m.nom)}</strong> — déjà joué il y a peu, le public reprend son souffle.`);
-  const effet = m.type === 'jeu' ? `+${pans(m.gain)} ♫` : `l'atelier tourne ×${m.boost} pendant ${m.dureeS} s`;
+  const effet = m.type === 'jeu' ? `+${pans(m.gain)} ${PANCOIN}` : `l'atelier tourne ×${m.boost} pendant ${m.dureeS} s`;
   toast(`<strong>Morceau : ${esc(m.nom)}</strong><br>${effet}`, { classe: 'toast--morceau', ms: 6000 });
 }
 
@@ -246,7 +247,8 @@ function traiterEvenements() {
 }
 
 let resoudreModale = null;
-function modale(titre, texte, ok, annuler = null) {
+function modale(titre, texte, ok, annuler = null, { piece = false } = {}) {
+  $('modale-piece').hidden = !piece;
   $('modale-titre').textContent = titre;
   $('modale-texte').textContent = texte;
   $('modale-ok').textContent = ok;
@@ -288,7 +290,7 @@ async function accueil() {
     const h = rapport.horsLigne;
     await modale("L'atelier a tourné sans vous",
       `Absence de ${duree(h.absenceS)}${h.absenceS > h.crediteS ? ` (comptée ${duree(h.crediteS)})` : ''} : ${pans(h.gain)} handpans fabriqués, à ${Math.round(h.taux * 100)} % du rythme de l'atelier.`,
-      'Récupérer');
+      'Récupérer', null, { piece: true });
   }
 }
 

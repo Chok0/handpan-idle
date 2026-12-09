@@ -6,12 +6,19 @@
 import { COQUE, CHAMPS, imageFinition } from '../../data/v2/disposition-pan.js';
 import { ORDRE_CHAMPS } from '../../data/v2/numerotation-pan.js';
 
+// `plaque` : le métal de la plaque du compteur assorti au pan (docs/assets-sources/interface/
+// bandeau_<metal>.svg) — l'enseigne est forgée dans le même métal que l'instrument.
 export const FINITIONS_PAN = [
-  { id: 'nitrure', nom: 'Nitruré' },
-  { id: 'ember', nom: 'Ember' },
-  { id: 'inox', nom: 'Inox' },
+  { id: 'nitrure', nom: 'Nitruré', plaque: 'nitrure' },
+  { id: 'ember', nom: 'Ember', plaque: 'bronze' },
+  { id: 'inox', nom: 'Inox', plaque: 'nitrure' },
 ];
 export const FINITION_DEFAUT = 'nitrure';
+
+/** Métal de la plaque du compteur pour une finition de pan (finition inconnue : celle par défaut). */
+export function metalPlaque(finition) {
+  return (FINITIONS_PAN.find((f) => f.id === finition) ?? FINITIONS_PAN.find((f) => f.id === FINITION_DEFAUT)).plaque;
+}
 
 /** Géométrie en pixels pour un pan de `taille` px, dans l'ordre musical (index 0 = ding). */
 export function positionsNotes(taille) {

@@ -390,6 +390,33 @@ progression avant un reset ».
 - **Serveur de dev** : sert `index.html` pour un dossier (`/v2/` → `/v2/index.html`), comme
   GitHub Pages, et les types MIME des images, polices et sons.
 
+## V2 — Pancoin et plaque du compteur dessinés (SVG de l'artisan)
+
+- **Livraison** : la pièce Pancoin (logo à trait fin, icône à trait épais), le symbole ₱ (une
+  couleur, `currentColor`) et le bandeau du compteur en deux métaux, nitruré et bronze.
+  Sources gardées sous leurs noms dans `docs/assets-sources/interface/` ;
+  `npm run v2:interface` produit les images du jeu dans `ressources/v2/interface/`.
+- **La plaque prend le métal du pan** : nitruré → nitruré, ember → bronze, inox → nitruré
+  (métal froid, plus proche de l'inox que le bronze). Choisi parce que le bandeau nitruré
+  porte le nom d'une finition du pan ; à changer dans `FINITIONS_PAN` (`src/v2/ui/handpan.js`)
+  si l'artisan préfère un autre accord, ou un bronze fixe comme sur la maquette.
+- **Une plaque qui s'allonge sans se déformer** : le bandeau est coupé en trois tranches
+  (ailes de 300, centre de 400 sur 1000). Les ailes gardent leurs proportions, seul le
+  centre, droit, s'étire sous le nombre (« 300 », puis « 1,23 M »). Le centre passe 2 px
+  sous chaque aile : un `border-image` d'une seule image laissait une couture d'un pixel aux
+  jointures dans Chrome.
+- **Où va quoi** : l'icône (trait épais) dans la plaque, à 28 px, où le trait fin se perdrait ;
+  le logo (trait fin) en grand, à 96 px, dans la modale « L'atelier a tourné sans vous » ;
+  l'icône encore pour l'onglet du navigateur (64 px) et l'écran d'accueil iOS (180 px, sur le
+  fond du jeu, iOS refuse la transparence) ; le symbole ₱ remplace le ♫ partout où une somme
+  s'écrit (prix, ₱/s de l'atelier, valeur de note, gains de morceau). Il est posé en masque
+  CSS, donc il prend la couleur du texte (sombre sur les boutons orange, clair ailleurs).
+- Le mot reste « handpans » dans les textes (« 1,2 k handpans fabriqués ») : renommer la
+  monnaie en Pancoin est un choix de récit à confirmer. Le mode dev garde ♫ dans ses
+  libellés texte.
+- Au passage, le prix est centré verticalement dans son bouton (il collait au haut quand la
+  carte était plus haute que le bouton).
+
 ## V2 — écran de jeu dégagé : le prochain spot passe dans la Boutique
 
 - **Demande de l'artisan** : retirer l'étiquette du lieu (le décor le montre) et sortir le

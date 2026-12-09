@@ -8,15 +8,18 @@
   <meta name="description" content="PanIdle V2 : un jeu de handpan entre jeu de rythme et idle, par Mistral Pans.">
   <link rel="preload" href="../ressources/fonts/inter-latin-6ab57b.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../ressources/fonts/fraunces-latin-8f90dc.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" type="image/png" sizes="64x64" href="../ressources/v2/interface/favicon.png">
+  <link rel="apple-touch-icon" href="../ressources/v2/interface/apple-touch-icon.png">
   <link rel="stylesheet" href="../css/fonts.css">
   <link rel="stylesheet" href="../css/v2/jeu.css">
 </head>
 <body>
   <div class="v2" id="app">
-    <!-- La plaque du compteur : une enseigne, commune à tous les panneaux (croquis 01-02). -->
-    <header class="plaque">
+    <!-- La plaque du compteur : le bandeau dessiné par l'artisan, dans le métal du pan
+         (data-metal, posé par main.js), commun à tous les panneaux. -->
+    <header class="plaque" data-metal="nitrure">
       <div class="plaque__enseigne">
-        <span class="plaque__pan" aria-hidden="true">♫</span>
+        <img class="plaque__piece" src="../ressources/v2/interface/pancoin.webp" alt="" width="28" height="28">
         <span class="plaque__valeur" id="compteur" aria-live="off">0</span>
         <span class="plaque__rythme" id="rythme">0 /s</span>
       </div>
@@ -61,6 +64,7 @@
 
     <div class="modale" id="modale" hidden>
       <div class="modale__carte" role="dialog" aria-modal="true" aria-labelledby="modale-titre">
+        <img class="modale__piece" id="modale-piece" src="../ressources/v2/interface/pancoin-logo.webp" alt="" width="96" height="96" hidden>
         <h2 id="modale-titre"></h2>
         <p id="modale-texte"></p>
         <button type="button" class="bouton" id="modale-ok"></button>
