@@ -21,7 +21,7 @@ const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..
 const SOURCES = path.join(RACINE, 'docs/assets-sources/decors');
 const SORTIE_IMAGES = path.join(RACINE, 'ressources/v2/decors');
 const SORTIE_DONNEES = path.join(RACINE, 'src/data/v2/decors-dessines.js');
-const HAUTEUR = 2000; // px : un écran de téléphone haute densité (844 pt × 2,4)
+const HAUTEUR = 2340; // px : le format de l'artisan, un téléphone 1080 × 2340 (390 pt × 3) + débord
 const MARGE = 6; // px du dessin autour d'un calque animé (le vent le fait déborder un peu)
 
 /** Calques que le jeu sait animer : id du calque Inkscape → effet CSS (css/v2/jeu.css). */

@@ -390,6 +390,32 @@ progression avant un reset ».
 - **Serveur de dev** : sert `index.html` pour un dossier (`/v2/` → `/v2/index.html`), comme
   GitHub Pages, et les types MIME des images, polices et sons.
 
+## V2 — livraison « atelier crayon » : pan jeu, ombre, rue 1440 × 2340, maquette
+
+- **Le jeu affiche le pan « jeu »** (`pan_jeu.py` de l'artisan) : même géométrie que la v4
+  (vérifié : clipPath identiques), contour appuyé et traits épaissis pour ~320 px à l'écran,
+  et un `<circle id="fond-opaque">` de la couleur de la tôle sous la peinture. L'importeur
+  le reconnaît et n'ajoute plus son disque blanc (qui aurait pu dépasser d'un liseré). La v4
+  de référence est gardée dans `pan/reference/`.
+- **L'ombre est le dessin de l'artisan** (`pan/ombre.svg`, flou gaussien) : pré-rendue en
+  WebP (13 Ko) pour ne pas re-flouter à chaque image pendant l'animation. Même repère que le
+  pan (800 unités) : affichée à la largeur du pan, elle tombe juste.
+- **Le pan flotte devant la ligne de sol du décor** (maquette `docs/croquis/05`) au lieu d'être
+  calé en bas de sa zone : chaque décor déclare `ligneSol` (pied du mur de la rue : 0,6) ; la
+  scène calcule où cette ligne tombe à l'écran en CSS (unités de conteneur : hauteur affichée
+  du dessin = max(panneau, largeur × ratio), cadré en bas) et pose le bas de la coque 5 %
+  plus bas, l'ombre 3 % sous la coque, le nom de l'instrument 12 % sous la ligne. Taille du
+  pan : 84 % de la largeur, bornée par la hauteur libre sous l'affiche, 200 à 440 px. Mesuré
+  sur 390 × 717 : même taille et même hauteur que la maquette, au pixel près. Téléphone en
+  paysage : règle à part (le dessin n'y montre que le trottoir).
+- **Décor rue au format jeu 1440 × 2340**, pré-rendu à sa hauteur d'origine (235 Ko) : c'est
+  la taille exacte d'un téléphone 3×. Le graffiti a son calque (`tag`), l'herbe reste animée.
+- Les outils de l'artisan (app « Atelier crayon », générateurs Python, sources du décor) sont
+  rangés dans `docs/assets-sources/atelier-crayon/` : les assets sont reproductibles. Rien
+  n'en est déployé. Les rendus PNG de la livraison ne sont pas versionnés (reproductibles).
+- **Écarts avec la maquette laissés tels quels** : elle n'affiche ni les numéros sur les notes
+  (réglage du Sac, actif par défaut), ni le revenu par seconde, ni le prix du prochain spot.
+
 ## V2 — handpan v4 et décor de rue dessiné (SVG de l'artisan)
 
 - **Handpan v4 = la référence.** Il remplace la v3 dans `docs/assets-sources/pan/` (même

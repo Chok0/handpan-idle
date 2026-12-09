@@ -8,6 +8,10 @@
 // dessiné garde ses particules, déclarées ci-dessous.
 //
 // Ordre d'empilement : ciel → dessin (ou fond procédural → sol) → effets CSS → particules.
+//
+// `ligneSol` : hauteur du pied du mur / de l'horizon du sol, en fraction de la hauteur du
+// dessin (0 = haut, 1 = bas). Le pan flotte juste devant cette ligne, son ombre posée au sol
+// (css/v2/jeu.css, « Jeu : scène »). Défaut 0,7 : le sol des placeholders commence à 70 %.
 import { DECORS_DESSINES } from '../../data/v2/decors-dessines.js';
 
 const FONDS = {
@@ -45,7 +49,7 @@ const FONDS = {
 };
 
 export const DECORS = {
-  rue_miteuse: { particules: 'poussiere' }, // dessiné : voir DECORS_DESSINES
+  rue_miteuse: { particules: 'poussiere', ligneSol: 0.6 }, // dessiné : voir DECORS_DESSINES
   metro: { ciel: ['#1b1f24', '#2a3038'], sol: ['#3a3a36', '#222'], fond: 'tunnel', effets: ['rame'], particules: 'poussiere', couleurs: ['#3b4650', '#2b333a'] },
   terrain_vague: { ciel: ['#f4a76b', '#8a6a9a'], sol: ['#6b6b4e', '#4a4a34'], fond: 'palissade', particules: 'herbes', couleurs: ['#4b3f52', '#5c5146'] },
   plage: { ciel: ['#8fd3f4', '#e6f7ff'], sol: ['#f2d6a2', '#e8c48a'], fond: 'mer', particules: 'mouettes', couleurs: ['#3fa7d6', '#2b8bc0'] },
@@ -73,14 +77,19 @@ function dessin({ l, h, image, animes }) {
 /** Construit le DOM d'un décor dans `hote` et démarre ses particules. Retourne { arreter }. */
 export function monterDecor(hote, lieuId, { mouvementReduit = false } = {}) {
   const d = DECORS[lieuId] || DECORS.rue_miteuse;
+  const des = DECORS_DESSINES[lieuId];
   hote.dataset.lieu = lieuId;
+  // Lus par la scène (sœur du décor) : où est le sol, et comment le dessin est cadré.
+  const panneau = hote.parentElement;
+  panneau.style.setProperty('--sol', String(d.ligneSol ?? 0.7));
+  panneau.style.setProperty('--ratio-decor', des ? String(Math.round((des.h / des.l) * 1e4) / 1e4) : '0');
   hote.style.setProperty('--d-fond', d.couleurs?.[0] ?? '#333');
   hote.style.setProperty('--d-fond2', d.couleurs?.[1] ?? '#444');
   const ciel = d.ciel ? `linear-gradient(180deg, ${d.ciel.join(', ')})` : 'none';
   const sol = d.sol ? `linear-gradient(180deg, ${d.sol.join(', ')})` : 'none';
   hote.innerHTML = `
     <div class="decor__ciel" style="background:${ciel}"></div>
-    ${DECORS_DESSINES[lieuId] ? dessin(DECORS_DESSINES[lieuId]) : ''}
+    ${des ? dessin(des) : ''}
     ${d.fond ? `<svg class="decor__fond" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${CARREAUX}${FONDS[d.fond]}</svg>` : ''}
     ${d.sol ? `<div class="decor__sol" style="background:${sol}"></div>` : ''}
     ${(d.effets || []).map((e) => `<div class="decor__effet decor__effet--${e}"></div>`).join('')}

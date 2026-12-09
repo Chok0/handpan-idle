@@ -16,14 +16,23 @@ describe('Handpan illustré (SVG de l\'artisan)', () => {
   });
 
   it('chaque finition a son SVG source et son image pré-rendue', () => {
-    const sources = readdirSync(SOURCES).filter((f) => f.endsWith('.svg')).map((f) => f.replace(/^handpan-|\.svg$/g, ''));
+    const sources = readdirSync(SOURCES).filter((f) => /^handpan-.*\.svg$/.test(f)).map((f) => f.replace(/^handpan-|\.svg$/g, ''));
     expect(FINITIONS.sort()).toEqual(sources.sort());
     for (const f of FINITIONS) expect(existsSync(imageFinition(f)), f).toBe(true);
     for (const f of FINITIONS_PAN) expect(FINITIONS).toContain(f.id);
+    expect(existsSync('ressources/v2/pan/ombre.webp'), 'ombre pré-rendue').toBe(true);
   });
 
-  it('un support opaque à la forme du pan : pan opaque, transparent autour', () => {
-    const svg = readFileSync(`${SOURCES}/handpan-inox.svg`, 'utf8');
+  it('le pan « jeu » est déjà opaque : le jeu ne lui ajoute rien', () => {
+    for (const f of FINITIONS) {
+      const svg = readFileSync(`${SOURCES}/handpan-${f}.svg`, 'utf8');
+      expect(svg, f).toContain('id="fond-opaque"');
+      expect(supportSousLaCoque(svg)).toBe(svg);
+    }
+  });
+
+  it('sans fond opaque (référence v4), un support blanc à la forme du pan', () => {
+    const svg = readFileSync(`${SOURCES}/reference/handpan-v4-inox.svg`, 'utf8');
     const decoupe = supportSousLaCoque(svg);
     expect(decoupe).toMatch(/<g id="fond"[^>]*clip-path="url\(#fond-coque\)"><circle [^>]*fill="#fff"/);
     expect(decoupe).toContain('<clipPath id="fond-coque"><circle');

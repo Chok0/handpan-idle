@@ -22,6 +22,10 @@ test.describe('V2-0 / V2-1 — Socle et instrument', () => {
     // Le décor de la rue est le dessin de l'artisan, avec son herbe animée par-dessus.
     await expect(page.locator('.decor__dessin > image').first()).toHaveAttribute('href', /rue_miteuse\/decor\.webp$/);
     await expect(page.locator('.decor__anime--vent')).toHaveCount(1);
+    // Le pan flotte devant le pied du mur, son ombre (dessin de l'artisan) posée au sol dessous.
+    const [pan, ombre] = await Promise.all(['.pan-lev', '.pan-ombre'].map((s) => page.locator(s).boundingBox()));
+    expect(ombre.y + ombre.height / 2).toBeGreaterThan(pan.y + pan.height * 0.95);
+    expect(await page.locator('.pan-ombre').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('ombre.webp');
     expect(await page.evaluate(async () => {
       const img = document.querySelector('.decor__dessin > image');
       const r = await fetch(img.href.baseVal);

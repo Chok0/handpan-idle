@@ -2,7 +2,8 @@
 // Importe le handpan dessiné par l'artisan dans le jeu V2.
 //
 // Source : docs/assets-sources/pan/handpan-<finition>.svg (un fichier par finition, même
-// géométrie). Le script :
+// géométrie) : la version « jeu » de l'artisan (pan_jeu.py : contour appuyé, traits épaissis
+// pour ~320 px à l'écran, coque opaque). La version de référence est dans reference/. Le script :
 //   1. lit la géométrie des notes dans le SVG (les clipPath c1…c10 : contour du champ et de la
 //      fossette, avec leur rotation) et écrit src/data/v2/disposition-pan.js ;
 //   2. glisse un support opaque sous la peinture, à la forme du pan (le pan reste opaque mais
@@ -12,6 +13,7 @@
 //
 // Après une retouche dans Inkscape : `npm run v2:pan`. Seule contrainte : garder les
 // identifiants (note-1 … note-9, ding-0, clipPath c1 … c10 et surface, calque « fond »).
+// L'ombre portée (ombre.svg, même dossier) est pré-rendue en ressources/v2/pan/ombre.webp.
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,11 +52,14 @@ export function lireGeometrie(svg) {
  * le pan laisse voir le décor à travers. Dans Inkscape, on le voit sur la page blanche. On
  * glisse donc sous la peinture un support opaque découpé à la forme du pan (coque + jupe) :
  * opaque dedans, transparent autour, le pan flotte au-dessus du décor sans changer de teinte.
+ *   - le pan « jeu » de l'artisan pose lui-même un disque opaque de la couleur de la tôle
+ *     (`<circle id="fond-opaque">`) → rien à ajouter ;
  *   - calque « fond » vide (version 4) → un disque blanc, comme la page d'Inkscape ;
  *   - calque « fond » peint (papier, version 3) → ce papier, découpé à la même forme.
  * `marge` : de la coque (clipPath « surface ») au bord extérieur de la jupe peinte.
  */
 export function supportSousLaCoque(svg, marge = 17.7) {
+  if (svg.includes('id="fond-opaque"')) return svg;
   const s = svg.match(/<clipPath id="surface"><circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
   const [cx, cy, r] = [s[1], s[2], Number(s[3]) + marge];
   const disque = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/>`;
@@ -117,6 +122,22 @@ async function principal() {
     const sortie = path.join(SORTIE_IMAGES, `handpan-${finitions[i]}.webp`);
     writeFileSync(sortie, Buffer.from(await rasteriser(page, svgs[i]), 'base64'));
     console.log(`✓ ${path.relative(RACINE, sortie)}`);
+  }
+  // L'ombre flottante (livrée à part pour être animée) : un flou gaussien, pré-rendu lui aussi.
+  const ombre = path.join(SOURCES, 'ombre.svg');
+  if (existsSync(ombre)) {
+    const b64 = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      return c.toDataURL('image/webp', 0.85).split(',')[1];
+    }, `data:image/svg+xml;base64,${readFileSync(ombre).toString('base64')}`);
+    writeFileSync(path.join(SORTIE_IMAGES, 'ombre.webp'), Buffer.from(b64, 'base64'));
+    console.log('✓ ressources/v2/pan/ombre.webp');
   }
   await browser.close();
   console.log(`✓ ${path.relative(RACINE, SORTIE_DONNEES)} (${finitions.join(', ')})`);

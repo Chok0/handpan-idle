@@ -52,8 +52,8 @@ Si la ligne claire te tente, garde-la pour les lieux de fin (forêt → paradis)
 ### 3.1 Décors des 11 lieux de jeu (priorité 1)
 
 Pour chaque lieu, **un SVG** comme celui de la rue (`docs/assets-sources/decors/<lieu>.svg`,
-nommé par l'identifiant du lieu : `metro`, `plage`…), en portrait **≈ 3:4** (la rue fait
-876 × 1199). Les calques de technique sont libres (couleur, feutre, trait, rehauts…). Seuls
+nommé par l'identifiant du lieu : `metro`, `plage`…), au **format jeu 1440 × 2340** : un
+téléphone 1080 × 2340 (3×) et 180 de débord de chaque côté. C'est le format de la rue. Les calques de technique sont libres (couleur, feutre, trait, rehauts…). Seuls
 les **calques animés** suivent une règle : un calque de premier niveau, identifié par son id.
 
 | id du calque | Animation par le code | Déjà utilisé |
@@ -61,17 +61,20 @@ les **calques animés** suivent une règle : un calque de premier niveau, identi
 | `herbe` | ondule au vent depuis sa base | rue miteuse |
 | à demander (`drapeau`, `lanterne`, `neon`, `eau`, `fumee`…) | balancement, grésillement, ondulation, montée… | — |
 
-Cadrage, mesuré sur la rue :
-- le jeu cadre **en bas au centre** et rogne les côtés : sur un téléphone on ne voit que les
-  **63 % centraux** de la largeur (sur la rue, le graffiti est coupé à gauche) ; sur la
-  colonne desktop on voit presque tout ;
-- la **ligne du sol vers 57 % de la hauteur** : le pan vient s'y poser (sur la rue, il
-  s'appuie contre le mur) ; il couvre à peu près de 18 % à 58 % de la hauteur, au centre.
-  Rien d'important derrière lui.
+Cadrage (maquette `docs/croquis/05-maquette-mobile.jpg`) :
+- le jeu cadre **en bas au centre** : sur un téléphone on voit les **1080 du milieu** (le
+  débord sert aux téléphones plus larges) ; sur la colonne desktop et les tablettes, plus
+  larges, c'est le **haut** du dessin qui est rogné ;
+- la **ligne de sol** (pied du mur de la rue : 61 %) est déclarée pour chaque lieu
+  (`ligneSol` dans `src/v2/ui/decors.js`) : le pan flotte juste devant, le bas de sa coque 5 %
+  plus bas, son ombre sur le sol dessous, le nom de l'instrument encore dessous. Sur un
+  téléphone, le pan couvre à peu près du quart aux deux tiers de la hauteur, au centre : rien
+  d'important derrière lui. Dis-moi la ligne de sol de chaque nouveau décor (ou dessine-la
+  à 61 % comme la rue).
 
 | # | Lieu | État | Idées d'animation (déjà en placeholder) |
 |---|---|---|---|
-| 1 | Rue miteuse | ✅ dessinée (SVG v2 : mur, graffiti, trottoir, plaque d'égout) | herbe au vent ✅, poussière ✅ |
+| 1 | Rue miteuse | ✅ dessinée (format jeu 1440 × 2340 : mur, graffiti, trottoir, plaque, mégot, papier) | herbe au vent ✅, poussière ✅ |
 | 2 | Station de métro | à dessiner | rame qui passe, néon qui grésille |
 | 3 | Terrain vague | à dessiner | herbes au vent, sac plastique |
 | 4 | Plage ensoleillée | à dessiner | vagues, mouettes, soleil qui pulse |
@@ -117,10 +120,11 @@ pictos au trait les remplacent.
 - **La plaque-enseigne du compteur** (croquis 01-02) : un trapèze en bois ou métal,
   dessiné en 3 morceaux (gauche, centre étirable, droite) pour s'adapter à la longueur du
   nombre.
-- **Le handpan** : ✅ c'est ton illustration v4 (`docs/assets-sources/pan/handpan-*.svg`), en
-  trois finitions au choix dans le Sac (nitruré par défaut, ember, inox). Le calque « fond »
-  peut rester vide : le jeu pose la coque sur un disque blanc (comme la page d'Inkscape),
-  sinon la peinture laisse voir le décor à travers. Pour la retoucher :
+- **Le handpan** : ✅ c'est ta version « jeu » de la v4 (`docs/assets-sources/pan/handpan-*.svg`,
+  générée par `pan_jeu.py`), en trois finitions au choix dans le Sac (nitruré par défaut,
+  ember, inox), avec son ombre dessinée à part (`pan/ombre.svg`) que le jeu anime sous lui.
+  Sans `fond-opaque`, le jeu poserait la coque sur un disque blanc (la peinture seule laisse
+  voir le décor). Tes outils sont rangés dans `docs/assets-sources/atelier-crayon/`. Pour la retoucher :
   modifier le SVG dans Inkscape en gardant les identifiants des calques et des notes, puis
   `npm run v2:pan` (géométrie des zones de frappe + images du jeu régénérées). Une nouvelle
   finition = un nouveau fichier `handpan-<nom>.svg`. Son style (aquarelle sur papier, texture
@@ -133,7 +137,7 @@ pictos au trait les remplacent.
 - Décors : déposer `docs/assets-sources/decors/<lieu>.svg`, puis `npm run v2:decors`. Le
   script pré-rend le décor (`ressources/v2/decors/<lieu>/decor.webp`, 2 000 px de haut) et
   chaque calque animé à part, et le jeu remplace le placeholder du lieu. Rien d'autre à
-  déclarer. La rue pèse 173 Ko + 5 Ko d'herbe.
+  déclarer, sauf la ligne de sol (`ligneSol`). La rue pèse 235 Ko + 4 Ko d'herbe.
 - Handpan : `npm run v2:pan` après une retouche (voir 3.4).
 
 ## 5. Méthode proposée
