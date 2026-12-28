@@ -49,6 +49,9 @@ Si la ligne claire te tente, garde-la pour les lieux de fin (forêt → paradis)
 
 ## 3. Assets à produire
 
+Un gabarit par asset (format, repères, calques par pièce) attend dans
+`docs/assets-sources/a-dessiner/` : voir son README.
+
 ### 3.1 Décors des 11 lieux de jeu (priorité 1)
 
 Pour chaque lieu, **un SVG** comme celui de la rue (`docs/assets-sources/decors/<lieu>.svg`,

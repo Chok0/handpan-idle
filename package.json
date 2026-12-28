@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "sim": "node tests/simulation/run-simulation.mjs",
+    "v2:gabarits": "node scripts/v2/generer-gabarits.mjs",
     "readiness": "node tests/readiness/run-readiness.mjs",
     "v2:simuler": "node tests/simulation/v2/simuler.mjs --rapport docs/equilibrage-v2-simulation.md",
     "v2:calibrer": "node tests/simulation/v2/calibrer.mjs && node tests/simulation/v2/simuler.mjs --rapport docs/equilibrage-v2-simulation.md",

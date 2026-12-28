@@ -29,21 +29,50 @@ export const CALQUES_ANIMES = {
   herbe: 'vent', // l'herbe ondule depuis sa base
 };
 
+/** Calques de repère des gabarits (docs/assets-sources/a-dessiner/) : jamais rendus. */
+export const PREFIXE_GABARIT = 'gabarit-';
+
+const attribut = (balise, nom) => balise.match(new RegExp(`\\s${nom}\\s*=\\s*"([^"]*)"`))?.[1];
+
+/** Ids des calques de premier niveau (ceux qui ne sont pas dans un autre calque). Inkscape
+ *  réécrit les balises à l'enregistrement (retours à la ligne, ordre des attributs) : on lit
+ *  les attributs où qu'ils soient. */
+function calquesPremierNiveau(svg) {
+  const ids = [];
+  const pile = []; // un booléen par <g> ouvert : est-ce un calque ?
+  for (const [balise] of svg.matchAll(/<!--[\s\S]*?-->|<g(?=[\s>/])[^>]*>|<\/g\s*>/g)) {
+    if (balise.startsWith('<!--')) continue;
+    if (balise.startsWith('</')) { pile.pop(); continue; }
+    const calque = attribut(balise, 'inkscape:groupmode') === 'layer';
+    if (calque && !pile.includes(true)) ids.push(attribut(balise, 'id'));
+    if (!balise.endsWith('/>')) pile.push(calque);
+  }
+  return ids.filter(Boolean);
+}
+
 export function lireDecor(svg) {
   const vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
   if (!vb) throw new Error('viewBox absent');
-  const calques = [...svg.matchAll(/<g id="([\w-]+)"[^>]*inkscape:groupmode="layer"/g)].map((m) => m[1]);
+  const calques = calquesPremierNiveau(svg);
   return {
     largeur: Number(vb[1]),
     hauteur: Number(vb[2]),
     calques,
     animes: calques.filter((c) => CALQUES_ANIMES[c]),
+    gabarits: calques.filter((c) => c.startsWith(PREFIXE_GABARIT)),
   };
 }
 
 /** Le même SVG avec certains calques masqués. */
 export function masquerCalques(svg, ids) {
-  return ids.reduce((s, id) => s.replace(new RegExp(`<g id="${id}"`), `<g id="${id}" display="none"`), svg);
+  return svg.replace(/<g(?=[\s>/])[^>]*>/g, (balise) => {
+    const id = attribut(balise, 'id');
+    if (!ids.includes(id)) return balise;
+    return balise
+      .replace(/\sdisplay\s*=\s*"[^"]*"/, '')
+      .replace(/display\s*:\s*[\w-]+\s*;?/g, '') // dans style="…", Inkscape y met « display:inline »
+      .replace(/(\sid\s*=\s*"[^"]*")/, '$1 display="none"');
+  });
 }
 
 /** Le SVG réduit à un seul calque (les autres masqués). */
@@ -75,7 +104,7 @@ async function rendre(page, svg, { echelle, fond = null, rogner = false }) {
         if (d[(j * L + i) * 4 + 3] > 8) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
       }
     }
-    if (x1 < 0) throw new Error('calque animé vide');
+    if (x1 < 0) return null; // calque vide
     const m = Math.round(marge * echelle);
     [x0, y0, x1, y1] = [Math.max(0, x0 - m), Math.max(0, y0 - m), Math.min(L - 1, x1 + m), Math.min(H - 1, y1 + m)];
     const r = document.createElement('canvas');
@@ -119,11 +148,15 @@ async function principal() {
     const dossier = path.join(SORTIE_IMAGES, lieu);
     mkdirSync(dossier, { recursive: true });
 
-    const base = await rendre(page, masquerCalques(svg, info.animes), { echelle, fond: '#fff' });
+    const base = await rendre(page, masquerCalques(svg, [...info.animes, ...info.gabarits]), { echelle, fond: '#fff' });
     writeFileSync(path.join(dossier, 'decor.webp'), Buffer.from(base.b64, 'base64'));
     const animes = [];
     for (const calque of info.animes) {
       const r = await rendre(page, seulementCalque(svg, calque), { echelle, rogner: true });
+      if (!r) {
+        console.warn(`⚠ ${lieu} : calque animé « ${calque} » vide ou masqué, ignoré`);
+        continue;
+      }
       writeFileSync(path.join(dossier, `${calque}.webp`), Buffer.from(r.b64, 'base64'));
       animes.push({
         calque,

@@ -14,7 +14,7 @@
 // (css/v2/jeu.css, « Jeu : scène »). Défaut 0,7 : le sol des placeholders commence à 70 %.
 import { DECORS_DESSINES } from '../../data/v2/decors-dessines.js';
 
-const FONDS = {
+export const FONDS = {
   palissade: `<path d="M0 210 L0 150 L40 150 L40 120 L60 120 L60 150 L120 150 L120 95 L150 95 L150 150 L400 150 L400 210Z" fill="var(--d-fond)"/>
     ${Array.from({ length: 20 }, (_, i) => `<rect x="${i * 20}" y="170" width="16" height="45" fill="var(--d-fond2)"/>`).join('')}`,
   tunnel: `<rect x="0" y="0" width="400" height="300" fill="url(#d-carreaux)"/>
@@ -62,7 +62,7 @@ export const DECORS = {
   paradis: { ciel: ['#ffd6a5', '#ffadad', '#bdb2ff'], sol: ['#ffffff', '#f1ecff'], fond: 'sommet', effets: ['mer_nuages'], particules: 'paillettes', couleurs: ['#9c7fb3', '#b9a3cc'] },
 };
 
-const CARREAUX = `<defs><pattern id="d-carreaux" width="20" height="10" patternUnits="userSpaceOnUse">
+export const CARREAUX = `<defs><pattern id="d-carreaux" width="20" height="10" patternUnits="userSpaceOnUse">
   <rect width="20" height="10" fill="#cfd8dc"/><rect width="19" height="9" fill="#e7eef1"/></pattern></defs>`;
 
 /** Le décor dessiné : son image, puis ses calques animés à leur place dans le dessin. */
@@ -90,8 +90,8 @@ export function monterDecor(hote, lieuId, { mouvementReduit = false } = {}) {
   hote.innerHTML = `
     <div class="decor__ciel" style="background:${ciel}"></div>
     ${des ? dessin(des) : ''}
-    ${d.fond ? `<svg class="decor__fond" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${CARREAUX}${FONDS[d.fond]}</svg>` : ''}
-    ${d.sol ? `<div class="decor__sol" style="background:${sol}"></div>` : ''}
+    ${d.fond && !des ? `<svg class="decor__fond" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${CARREAUX}${FONDS[d.fond]}</svg>` : ''}
+    ${d.sol && !des ? `<div class="decor__sol" style="background:${sol}"></div>` : ''}
     ${(d.effets || []).map((e) => `<div class="decor__effet decor__effet--${e}"></div>`).join('')}
     <canvas class="decor__particules" aria-hidden="true"></canvas>`;
   const canvas = hote.querySelector('canvas');

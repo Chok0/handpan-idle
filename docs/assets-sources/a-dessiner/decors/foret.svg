@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" viewBox="0 0 1440 2340" width="1440" height="2340">
+<title>Forêt ancestrale</title>
+<g id="gabarit-placeholder" inkscape:groupmode="layer" inkscape:label="Gabarit : décor provisoire du jeu" sodipodi:insensitive="true" opacity="0.45"><defs><linearGradient id="g-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2f5a43"/><stop offset="100%" stop-color="#1c3328"/></linearGradient><linearGradient id="g-sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c3d23"/><stop offset="100%" stop-color="#1b2716"/></linearGradient></defs><defs><pattern id="d-carreaux" width="20" height="10" patternUnits="userSpaceOnUse">
+  <rect width="20" height="10" fill="#cfd8dc"/><rect width="19" height="9" fill="#e7eef1"/></pattern></defs>
+<rect width="1440" height="2340" fill="url(#g-ciel)"/>
+<svg width="1440" height="2340" viewBox="0 0 1440 2340"><g transform="translate(-541.6 187.2) scale(6.3078)"><rect x="0" y="0" width="14" height="230" fill="#22362a"/><rect x="40" y="0" width="19" height="230" fill="#1b2a20"/><rect x="80" y="0" width="24" height="230" fill="#22362a"/><rect x="108" y="0" width="29" height="230" fill="#1b2a20"/><rect x="148" y="0" width="14" height="230" fill="#22362a"/><rect x="188" y="0" width="19" height="230" fill="#1b2a20"/><rect x="216" y="0" width="24" height="230" fill="#22362a"/><rect x="256" y="0" width="29" height="230" fill="#1b2a20"/><rect x="296" y="0" width="14" height="230" fill="#22362a"/><rect x="324" y="0" width="19" height="230" fill="#1b2a20"/><rect x="364" y="0" width="24" height="230" fill="#22362a"/><rect x="404" y="0" width="29" height="230" fill="#1b2a20"/>
+    <path d="M0 0 H400 V40 Q300 70 200 45 T0 50Z" fill="#1a2e22"/>
+    <path d="M120 0 L170 0 L260 230 L180 230Z" fill="#fff6c8" opacity="0.08"/>
+    <path d="M240 0 L270 0 L330 230 L280 230Z" fill="#fff6c8" opacity="0.06"/></g></svg>
+<rect y="1638" width="1440" height="702" fill="url(#g-sol)"/></g>
+<g id="fond" inkscape:groupmode="layer" inkscape:label="Lointain brumeux"></g>
+<g id="arbres_fond" inkscape:groupmode="layer" inkscape:label="Arbres au loin"></g>
+<g id="rayons" inkscape:groupmode="layer" inkscape:label="Rayons de lumière (à animer)"></g>
+<g id="arbres" inkscape:groupmode="layer" inkscape:label="Grands troncs"></g>
+<g id="feuillage" inkscape:groupmode="layer" inkscape:label="Voûte de feuillage"></g>
+<g id="sol" inkscape:groupmode="layer" inkscape:label="Sol et mousse"></g>
+<g id="racines" inkscape:groupmode="layer" inkscape:label="Racines et champignons"></g>
+<g id="fougeres" inkscape:groupmode="layer" inkscape:label="Fougères (à animer)"></g>
+<g id="gabarit-reperes" inkscape:groupmode="layer" inkscape:label="Gabarit : cadrage" sodipodi:insensitive="true" opacity="1">
+<rect x="180" y="2" width="1080" height="2336" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="2316" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">cadre téléphone 1080 × 2340 (hors cadre : débord)</text>
+<path d="M0 1638H1440" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="1624" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">ligne de sol (70 %)</text>
+<circle cx="720" cy="1319.5" r="453.6" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="720" y="1319.5" font-family="sans-serif" font-size="30" text-anchor="middle" fill="#ff3d9a">zone du pan : rien d'important derrière</text>
+<ellipse cx="720" cy="1843.3" rx="453.6" ry="90.7" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="720" y="1853.3" font-family="sans-serif" font-size="26" text-anchor="middle" fill="#ff3d9a">ombre du pan</text>
+<path d="M180 330H1260" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="316" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">au-dessus : compteur</text></g>
+</svg>

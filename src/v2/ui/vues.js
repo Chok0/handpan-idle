@@ -8,7 +8,7 @@ import { pans, duree, esc } from './format.js';
 import { FINITIONS_PAN } from './handpan.js';
 
 // -- Icônes (traits simples, 24×24) — placeholders en attendant les pictos dessinés ---------
-const P = {
+export const P = {
   marteau: '<path d="M5 7h12l2 4H3z"/><path d="M11 11v10"/>',
   personne: '<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   equipement: '<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>',

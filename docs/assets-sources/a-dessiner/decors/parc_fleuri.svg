@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" viewBox="0 0 1440 2340" width="1440" height="2340">
+<title>Parc fleuri</title>
+<g id="gabarit-placeholder" inkscape:groupmode="layer" inkscape:label="Gabarit : décor provisoire du jeu" sodipodi:insensitive="true" opacity="0.45"><defs><linearGradient id="g-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bde0fe"/><stop offset="100%" stop-color="#e7f9e7"/></linearGradient><linearGradient id="g-sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7cb35a"/><stop offset="100%" stop-color="#5b8f3e"/></linearGradient></defs><defs><pattern id="d-carreaux" width="20" height="10" patternUnits="userSpaceOnUse">
+  <rect width="20" height="10" fill="#cfd8dc"/><rect width="19" height="9" fill="#e7eef1"/></pattern></defs>
+<rect width="1440" height="2340" fill="url(#g-ciel)"/>
+<svg width="1440" height="2340" viewBox="0 0 1440 2340"><g transform="translate(-541.6 187.2) scale(6.3078)">
+      <rect x="25" y="140" width="10" height="90" fill="#6d4c3d"/>
+      <circle cx="30" cy="140" r="48" fill="#5aa469"/><circle cx="14" cy="124" r="24" fill="#7cc47f"/>
+      <rect x="105" y="120" width="10" height="110" fill="#6d4c3d"/>
+      <circle cx="110" cy="120" r="60" fill="#5aa469"/><circle cx="90" cy="100" r="30" fill="#7cc47f"/>
+      <rect x="205" y="135" width="10" height="95" fill="#6d4c3d"/>
+      <circle cx="210" cy="135" r="52" fill="#5aa469"/><circle cx="192.66666666666666" cy="117.66666666666667" r="26" fill="#7cc47f"/>
+      <rect x="295" y="115" width="10" height="115" fill="#6d4c3d"/>
+      <circle cx="300" cy="115" r="64" fill="#5aa469"/><circle cx="278.6666666666667" cy="93.66666666666667" r="32" fill="#7cc47f"/>
+      <rect x="375" y="140" width="10" height="90" fill="#6d4c3d"/>
+      <circle cx="380" cy="140" r="44" fill="#5aa469"/><circle cx="365.3333333333333" cy="125.33333333333333" r="22" fill="#7cc47f"/></g></svg>
+<rect y="1638" width="1440" height="702" fill="url(#g-sol)"/></g>
+<g id="ciel" inkscape:groupmode="layer" inkscape:label="Ciel"></g>
+<g id="nuages" inkscape:groupmode="layer" inkscape:label="Nuages (à animer)"></g>
+<g id="arbres_fond" inkscape:groupmode="layer" inkscape:label="Arbres au loin"></g>
+<g id="arbres" inkscape:groupmode="layer" inkscape:label="Arbres en fleurs"></g>
+<g id="pelouse" inkscape:groupmode="layer" inkscape:label="Pelouse et allée (sol)"></g>
+<g id="banc" inkscape:groupmode="layer" inkscape:label="Banc"></g>
+<g id="massifs" inkscape:groupmode="layer" inkscape:label="Massifs de fleurs"></g>
+<g id="herbe" inkscape:groupmode="layer" inkscape:label="Herbe au vent (animé)"></g>
+<g id="gabarit-reperes" inkscape:groupmode="layer" inkscape:label="Gabarit : cadrage" sodipodi:insensitive="true" opacity="1">
+<rect x="180" y="2" width="1080" height="2336" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="2316" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">cadre téléphone 1080 × 2340 (hors cadre : débord)</text>
+<path d="M0 1638H1440" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="1624" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">ligne de sol (70 %)</text>
+<circle cx="720" cy="1319.5" r="453.6" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="720" y="1319.5" font-family="sans-serif" font-size="30" text-anchor="middle" fill="#ff3d9a">zone du pan : rien d'important derrière</text>
+<ellipse cx="720" cy="1843.3" rx="453.6" ry="90.7" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="720" y="1853.3" font-family="sans-serif" font-size="26" text-anchor="middle" fill="#ff3d9a">ombre du pan</text>
+<path d="M180 330H1260" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="316" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">au-dessus : compteur</text></g>
+</svg>
