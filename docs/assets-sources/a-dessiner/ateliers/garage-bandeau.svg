@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" viewBox="0 0 1440 480" width="1440" height="480">
+<title>Petit atelier bric-à-brac — bandeau</title>
+<g id="gabarit-fond" inkscape:groupmode="layer" inkscape:label="Gabarit : couleur du thème" sodipodi:insensitive="true" opacity="1"><rect width="1440" height="480" fill="#5a4026"/><rect y="468" width="1440" height="12" fill="#e8a33d"/></g>
+<g id="mur" inkscape:groupmode="layer" inkscape:label="Mur de planches"></g>
+<g id="outils" inkscape:groupmode="layer" inkscape:label="Outils accrochés de travers"></g>
+<g id="etabli" inkscape:groupmode="layer" inkscape:label="Établi encombré"></g>
+<g id="pan" inkscape:groupmode="layer" inkscape:label="Pan en cours"></g>
+<g id="scotch" inkscape:groupmode="layer" inkscape:label="Bouts de scotch"></g>
+<g id="gabarit-reperes" inkscape:groupmode="layer" inkscape:label="Gabarit : cadrage" sodipodi:insensitive="true" opacity="1"><rect x="30" y="250" width="900" height="200" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="46" y="286" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">texte du jeu par-dessus : rester calme ici</text></g>
+</svg>

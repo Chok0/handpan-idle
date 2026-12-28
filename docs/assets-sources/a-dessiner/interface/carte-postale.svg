@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" viewBox="0 0 1080 720" width="1080" height="720">
+<title>Carte postale de récit — cadre</title>
+<g id="gabarit-fond" inkscape:groupmode="layer" inkscape:label="Gabarit : fond de la modale" sodipodi:insensitive="true" opacity="1"><rect width="1080" height="720" fill="#2d241b"/></g>
+<g id="papier" inkscape:groupmode="layer" inkscape:label="Papier"></g>
+<g id="cadre" inkscape:groupmode="layer" inkscape:label="Cadre"></g>
+<g id="timbre" inkscape:groupmode="layer" inkscape:label="Timbre"></g>
+<g id="cachet" inkscape:groupmode="layer" inkscape:label="Cachet de la poste"></g>
+<g id="gabarit-reperes" inkscape:groupmode="layer" inkscape:label="Gabarit : cadrage" sodipodi:insensitive="true" opacity="1"><rect x="90" y="150" width="900" height="480" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="540" y="400" font-family="sans-serif" font-size="30" text-anchor="middle" fill="#ff3d9a">zone du texte</text></g>
+</svg>

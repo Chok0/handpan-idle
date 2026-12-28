@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" viewBox="0 0 1440 2340" width="1440" height="2340">
+<title>Terrain vague</title>
+<g id="gabarit-placeholder" inkscape:groupmode="layer" inkscape:label="Gabarit : décor provisoire du jeu" sodipodi:insensitive="true" opacity="0.45"><defs><linearGradient id="g-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f4a76b"/><stop offset="100%" stop-color="#8a6a9a"/></linearGradient><linearGradient id="g-sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b6b4e"/><stop offset="100%" stop-color="#4a4a34"/></linearGradient></defs><defs><pattern id="d-carreaux" width="20" height="10" patternUnits="userSpaceOnUse">
+  <rect width="20" height="10" fill="#cfd8dc"/><rect width="19" height="9" fill="#e7eef1"/></pattern></defs>
+<rect width="1440" height="2340" fill="url(#g-ciel)"/>
+<svg width="1440" height="2340" viewBox="0 0 1440 2340"><g transform="translate(-541.6 187.2) scale(6.3078)"><path d="M0 210 L0 150 L40 150 L40 120 L60 120 L60 150 L120 150 L120 95 L150 95 L150 150 L400 150 L400 210Z" fill="#4b3f52"/>
+    <rect x="0" y="170" width="16" height="45" fill="#5c5146"/><rect x="20" y="170" width="16" height="45" fill="#5c5146"/><rect x="40" y="170" width="16" height="45" fill="#5c5146"/><rect x="60" y="170" width="16" height="45" fill="#5c5146"/><rect x="80" y="170" width="16" height="45" fill="#5c5146"/><rect x="100" y="170" width="16" height="45" fill="#5c5146"/><rect x="120" y="170" width="16" height="45" fill="#5c5146"/><rect x="140" y="170" width="16" height="45" fill="#5c5146"/><rect x="160" y="170" width="16" height="45" fill="#5c5146"/><rect x="180" y="170" width="16" height="45" fill="#5c5146"/><rect x="200" y="170" width="16" height="45" fill="#5c5146"/><rect x="220" y="170" width="16" height="45" fill="#5c5146"/><rect x="240" y="170" width="16" height="45" fill="#5c5146"/><rect x="260" y="170" width="16" height="45" fill="#5c5146"/><rect x="280" y="170" width="16" height="45" fill="#5c5146"/><rect x="300" y="170" width="16" height="45" fill="#5c5146"/><rect x="320" y="170" width="16" height="45" fill="#5c5146"/><rect x="340" y="170" width="16" height="45" fill="#5c5146"/><rect x="360" y="170" width="16" height="45" fill="#5c5146"/><rect x="380" y="170" width="16" height="45" fill="#5c5146"/></g></svg>
+<rect y="1638" width="1440" height="702" fill="url(#g-sol)"/></g>
+<g id="ciel" inkscape:groupmode="layer" inkscape:label="Ciel"></g>
+<g id="immeubles" inkscape:groupmode="layer" inkscape:label="Immeubles au loin"></g>
+<g id="palissade" inkscape:groupmode="layer" inkscape:label="Palissade"></g>
+<g id="sol" inkscape:groupmode="layer" inkscape:label="Sol"></g>
+<g id="gravats" inkscape:groupmode="layer" inkscape:label="Gravats et pneus"></g>
+<g id="sac" inkscape:groupmode="layer" inkscape:label="Sac plastique (à animer)"></g>
+<g id="herbe" inkscape:groupmode="layer" inkscape:label="Herbes au vent (animé)"></g>
+<g id="gabarit-reperes" inkscape:groupmode="layer" inkscape:label="Gabarit : cadrage" sodipodi:insensitive="true" opacity="1">
+<rect x="180" y="2" width="1080" height="2336" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="2316" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">cadre téléphone 1080 × 2340 (hors cadre : débord)</text>
+<path d="M0 1638H1440" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="1624" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">ligne de sol (70 %)</text>
+<circle cx="720" cy="1319.5" r="453.6" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="720" y="1319.5" font-family="sans-serif" font-size="30" text-anchor="middle" fill="#ff3d9a">zone du pan : rien d'important derrière</text>
+<ellipse cx="720" cy="1843.3" rx="453.6" ry="90.7" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="720" y="1853.3" font-family="sans-serif" font-size="26" text-anchor="middle" fill="#ff3d9a">ombre du pan</text>
+<path d="M180 330H1260" fill="none" stroke="#ff3d9a" stroke-width="4" stroke-dasharray="18 12"/><text x="192" y="316" font-family="sans-serif" font-size="26" text-anchor="start" fill="#ff3d9a">au-dessus : compteur</text></g>
+</svg>
